@@ -512,11 +512,16 @@
     return list.map(function (l) { return "<li>" + link(l.label, l.url) + (l.tag ? ' <span class="tag">' + esc(l.tag) + "</span>" : "") + "</li>"; }).join("");
   }
 
-  function moreItems(ids) {
-    return ids.filter(function (k) { return D.SOURCES[k]; }).map(function (k) {
-      var s = D.SOURCES[k];
-      return "<li>" + link(s.title, s.url) + ' <span class="tag">' + esc(s.pub) + "</span></li>";
-    }).join("");
+  function moreItem(k) {
+    var s = D.SOURCES[k];
+    return "<li>" + link(s.title, s.url) + ' <span class="tag">' + esc(s.pub) + "</span></li>";
+  }
+  /* First eight pages are shown; the rest sit behind "Show more" so long lists stay readable. */
+  function moreItems(ids, show) {
+    var list = ids.filter(function (k) { return D.SOURCES[k]; }), n = show || 8;
+    var html = list.slice(0, n).map(moreItem).join("");
+    if (list.length > n) html += '<li class="more-rest"><details class="eu-more"><summary>Show ' + (list.length - n) + " more</summary><ul class=\"links\">" + list.slice(n).map(moreItem).join("") + "</ul></details></li>";
+    return html;
   }
 
   function renderResultSources(r) {
@@ -541,7 +546,13 @@
     var moreHTML = moreItems(D.MORE[r.code] || []);
     $("#r-more-h").textContent = "More official pages: " + r.name;
     $("#r-more").innerHTML = moreHTML;
-    $("#r-more-eu").innerHTML = moreItems(D.MORE_EU || []);
+    var docIds = (D.MORE_ORIGIN[o.code] || []).concat(D.MORE_ORIGIN_DEFAULT || []);
+    var docHTML = moreItems(docIds, 6);
+    $("#r-doc-h").textContent = "Documents from " + o.name + ": apostille and police certificate";
+    $("#r-doc").innerHTML = docHTML;
+    $("#cl-doc-origin-h").textContent = "Get your documents ready in " + o.name;
+    $("#cl-doc-origin").innerHTML = docHTML;
+    $("#r-more-eu").innerHTML = moreItems(D.MORE_EU || [], 8);
     $("#cl-more-h").textContent = "More official pages: " + r.name;
     $("#cl-more").innerHTML = moreHTML;
     $("#cl-sources").innerHTML = refs.map(function (k, i) {
@@ -661,31 +672,50 @@
   /* ---------- sources view: full reference list, embassy directory ---------- */
   function renderRefs() {
     var host = $("#ref-list");
-    var items = Object.keys(D.SOURCES).map(function (k) { return D.SOURCES[k]; });
-    items.sort(function (a, b) { return (a.pub + a.date + a.title).localeCompare(b.pub + b.date + b.title); });
-    host.innerHTML = items.map(function (s) {
-      return "<li>" + apa(s) + link(s.url, s.url) + ' <span class="t ' + s.type + '">' + (s.type === "official" ? "Official" : "Secondary") + "</span></li>";
+    var keys = Object.keys(D.SOURCES);
+    /* which part of the site each source belongs to, so the list can be browsed by country or topic */
+    var group = {};
+    Object.keys(D.MORE).forEach(function (c) { D.MORE[c].forEach(function (id) { if (!group[id]) group[id] = "d:" + c; }); });
+    (D.MORE_EU || []).forEach(function (id) { group[id] = "eu"; });
+    Object.keys(D.MORE_ORIGIN || {}).forEach(function (c) { D.MORE_ORIGIN[c].forEach(function (id) { group[id] = "o"; }); });
+    (D.MORE_ORIGIN_DEFAULT || []).forEach(function (id) { group[id] = "o"; });
+    var items = keys.map(function (k) { return { id: k, s: D.SOURCES[k], g: group[k] || "core" }; });
+    items.sort(function (a, b) { return (a.s.pub + a.s.date + a.s.title).localeCompare(b.s.pub + b.s.date + b.s.title); });
+    host.innerHTML = items.map(function (x) {
+      var s = x.s;
+      return '<li data-g="' + x.g + '">' + apa(s) + link(s.url, s.url) + ' <span class="t ' + s.type + '">' + (s.type === "official" ? "Official" : "Secondary") + "</span></li>";
     }).join("");
-    var off = items.filter(function (s) { return s.type === "official"; }).length;
+    var off = items.filter(function (x) { return x.s.type === "official"; }).length;
     var embCount = 0;
     Object.keys(EMB).forEach(function (k) { embCount += Object.keys(EMB[k]).length; });
-    var govCount = D.ORIGINS.filter(function (o) { return o.gov; }).length;
-    $("#ref-counts").textContent = items.length + " sources, " + off + " of them official.";
     $all("[data-count-emb]").forEach(function (el) { el.textContent = embCount; });
     $all("[data-count-src]").forEach(function (el) { el.textContent = items.length; });
     $all("[data-count-origins]").forEach(function (el) { el.textContent = D.ORIGINS.length; });
     $all("[data-count-dest]").forEach(function (el) { el.textContent = FULL_ORDER.length + D.BASIC.length; });
     $all("[data-count-official]").forEach(function (el) { el.textContent = off; });
 
-    $("#ref-filter").addEventListener("input", function () {
-      var q = this.value.trim().toLowerCase(), shown = 0;
+    /* browse by group */
+    var counts = {};
+    items.forEach(function (x) { counts[x.g] = (counts[x.g] || 0) + 1; });
+    var dests = FULL_ORDER.map(function (c) { return [c, D.DEST[c].name]; }).concat(D.BASIC.map(function (b) { return [b.code, b.name]; })).sort(function (a, b) { return a[1].localeCompare(b[1]); });
+    var sel = $("#ref-group");
+    sel.innerHTML = '<option value="">All sources (' + items.length + ")</option>" +
+      '<option value="core">Rules, fees and law cited in results (' + (counts.core || 0) + ")</option>" +
+      '<option value="eu">EU-wide pages (' + (counts.eu || 0) + ")</option>" +
+      '<option value="o">Documents from your country: apostille, police certificate (' + (counts.o || 0) + ")</option>" +
+      '<optgroup label="By destination">' + dests.map(function (d) { var n = counts["d:" + d[0]] || 0; return n ? '<option value="d:' + d[0] + '">' + esc(d[1]) + " (" + n + ")</option>" : ""; }).join("") + "</optgroup>";
+    function applyRefFilter() {
+      var q = $("#ref-filter").value.trim().toLowerCase(), g = sel.value, shown = 0;
       $all("#ref-list li").forEach(function (li) {
-        var hit = !q || li.textContent.toLowerCase().indexOf(q) > -1;
+        var hit = (!g || li.getAttribute("data-g") === g) && (!q || li.textContent.toLowerCase().indexOf(q) > -1);
         li.hidden = !hit;
         if (hit) shown++;
       });
-      $("#ref-counts").textContent = q ? shown + " of " + items.length + " sources match." : items.length + " sources, " + off + " of them official.";
-    });
+      $("#ref-counts").textContent = (q || g) ? shown + " of " + items.length + " sources shown." : items.length + " sources, " + off + " of them official.";
+    }
+    $("#ref-counts").textContent = items.length + " sources, " + off + " of them official.";
+    $("#ref-filter").addEventListener("input", applyRefFilter);
+    sel.addEventListener("change", applyRefFilter);
   }
 
   /* ---------- data for the assistant page ---------- */

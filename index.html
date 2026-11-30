@@ -63,7 +63,7 @@
         <ul class="trust-row" aria-label="What is covered">
           <li><b data-count-dest>27</b> EU countries</li>
           <li><b data-count-origins>43</b> passports</li>
-          <li><b data-count-official>350</b> official sources</li>
+          <li><b data-count-official>507</b> official sources</li>
         </ul>
       </div>
       <div class="hero-preview" id="hero-preview" aria-label="Example plan"></div>
@@ -245,6 +245,8 @@
               <ul class="links" id="r-gov"></ul>
             </div>
           </div>
+          <h4 id="r-doc-h">Documents from your country</h4>
+          <ul class="links" id="r-doc"></ul>
           <h4 id="r-more-h">More official pages</h4>
           <ul class="links" id="r-more"></ul>
           <details class="eu-more">
@@ -370,6 +372,9 @@
         <div class="progress" aria-hidden="true"><span id="pl-docs-bar"></span></div>
         <ul class="docs" id="cl-docs"></ul>
         <p class="small muted">Apostille, translation and certified copies depend on the country that issued the document. Check the requirement on the official page.</p>
+        <h3 id="cl-doc-origin-h">Get your documents ready</h3>
+        <p class="small muted">Official pages for apostilles, authentication and police certificates in your passport country.</p>
+        <ul class="links" id="cl-doc-origin"></ul>
       </div>
     </section>
 
@@ -693,7 +698,7 @@
     <ul class="plain">
       <li>Every fact comes from EU law or a government or embassy website. In a result, each fact has a number that links to its source.</li>
       <li>Facts were checked on 24 Sep 2026. Key figures were checked again on <strong data-verified>30 Nov 2026</strong>.</li>
-      <li><span data-count-src>355</span> sources in total. Embassy and consulate pages for a route are listed under Sources in its result, with more official pages for the destination.</li>
+      <li><span data-count-src>512</span> sources in total. Browse them by country or topic below. Each result lists the embassy and consulate pages for its route, more official pages for the destination, and pages for documents from your own country.</li>
     </ul>
 
     <h2 class="sub">Corrected after checking</h2>
@@ -707,9 +712,15 @@
     </ul>
 
     <h2 class="sub" id="src-refs">References (APA 7)</h2>
-    <div class="field inline">
-      <label for="ref-filter">Search the references</label>
-      <input type="search" id="ref-filter" placeholder="Country, publisher or title" autocomplete="off">
+    <div class="ref-tools">
+      <div class="field">
+        <label for="ref-group">Browse by</label>
+        <select id="ref-group"></select>
+      </div>
+      <div class="field">
+        <label for="ref-filter">Search the references</label>
+        <input type="search" id="ref-filter" placeholder="Country, publisher or title" autocomplete="off">
+      </div>
     </div>
     <p class="small muted" id="ref-counts"></p>
     <ul class="refs" id="ref-list"></ul>

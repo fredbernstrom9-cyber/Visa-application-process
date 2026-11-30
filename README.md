@@ -16,7 +16,7 @@ The site is a set of pages, switched by the address hash:
 | **Passports** (`#passports`) | All 43 passports by region; select one to open the checker |
 | **Guides** (`#guides`) | Short explainers: 90/180 rule, type C and D visas, EES, ETIAS, proof of funds, scams |
 | **What changed** (`#changes`) | Dated log of 21 rule changes (May 2025 to Nov 2026) |
-| **Sources** (`#sources`) | How the rules were checked, corrections, the full APA 7 reference list with search, disclaimer |
+| **Sources** (`#sources`) | How the rules were checked, corrections, the full APA 7 reference list with browse-by and search, disclaimer |
 
 ## Coverage
 
@@ -28,7 +28,7 @@ The site is a set of pages, switched by the address hash:
   - Europe & Central Asia: Kazakhstan, Russia, Türkiye, Ukraine, United Kingdom, Uzbekistan.
   - Americas & Oceania: Argentina, Australia, Brazil, Chile, Colombia, Mexico.
 - **27 EU destinations.** Full guides for France, Germany, Netherlands, Spain, Italy, Ireland, Poland and Sweden; basic guides for the other 19, each linked to that country's official study-permit page. Schengen short-stay rules (visa or visa-free, EES, ETIAS status, 90/180) apply to all.
-- **Sources:** 355 sources, 350 of them official: EU law and portals, each destination's immigration authority, study portal and ministries, the embassy and consulate pages, and the foreign ministry of each passport country. Every destination also has a list of more official pages (about 8 to 14 each) shown in the result.
+- **Sources:** 512 sources, 507 of them official: EU law and portals, each destination's immigration authority, study portal and ministries, the embassy and consulate pages, the foreign ministry of each passport country, and the Hague Apostille pages. Every destination has a list of more official pages (6 to 21 each, the first eight shown) in its result, and each passport has a list of pages for getting documents ready in its own country (apostille and police certificate). The Sources page lets you browse all of them by destination, EU-wide pages or documents, and search.
 - **No tuition estimates.** Tuition is set by each institution, so the checker shows only official government fees.
 - **Rules checked:** first on 24 September 2026, with the key figures (funds, ETIAS and EES status, the EU visa-exempt list, exchange rates) checked again on 30 November 2026. Key figures carry a confidence label: *Official source*, *2+ sources* or *Verify*.
 - **Exchange rates:** Polish zloty and Swedish krona amounts use the ECB reference rates of 27 November 2026 (`FX` in `assets/data.js`).

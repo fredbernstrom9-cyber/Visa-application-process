@@ -65,10 +65,22 @@ Make the checklist like a different page on the website but other then that i li
 remove embassies page and add way more sources also is it possible to add a chatbot to the webiste, like as an ai assistant
 ```
 
-**Prompt 8 (current version)**
+**Prompt 8**
 
 ```
 Great but the website needs some more tweaking, like i need to look like an actual product/service that sells for 29 euros make it really good and professional the checklist has to been extremely good
+```
+
+**Prompt 9**
+
+```
+whats the vercel link to thos that anyone can access
+```
+
+**Prompt 10 (current version)**
+
+```
+Add even more sources i want 500+ sources on the page
 ```
 
 ## AI inside the website
