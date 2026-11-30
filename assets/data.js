@@ -12,10 +12,10 @@
 window.CE_DATA = (function () {
   "use strict";
 
-  var VERIFIED = "2026-09-24";
+  var VERIFIED = "2026-11-30";
 
   // Approximate rates used only to show SEK / PLN amounts in euros.
-  var FX = { SEK: 11.0, PLN: 4.25, asOf: "September 2026 (approx.)" };
+  var FX = { SEK: 11.208, PLN: 4.4678, asOf: "27 November 2026 (ECB reference rates)" };
 
   /* ----------------------------------------------------------------
    * PASSPORTS. Codes are ICAO 3-letter codes (as in a passport's machine-readable zone).
@@ -319,7 +319,7 @@ window.CE_DATA = (function () {
       : "Your university applies to the IND for you. After approval you collect an MVV entry visa before you travel."; },
     headSrc: ["nl-ind-student", "nl-ind-mvv"],
     fundsEURmonth: 1130.77, fundsYearEUR: 13569.24,
-    funds: { short: "€1,130.77/month", text: "€1,130.77 a month (≈ €13,569 a year)", note: "2026 amount for university and HBO students. The IND can adjust required amounts during the year; check before you pay.", conf: "multi", src: ["nl-ind-income", "nl-ind-2026", "nl-studypath"] },
+    funds: { short: "€1,130.77/month", text: "€1,130.77 a month (≈ €13,569 a year)", note: "2026 amount for university and HBO students, valid until 31 December 2026. The IND sets new amounts every 1 January, so check the income requirements page if you apply in 2027.", conf: "multi", src: ["nl-ind-income", "nl-ind-2026", "nl-studypath"] },
     fees: [
       { label: "IND application fee (study)", eur: 254, note: "2026 (was €243)", conf: "official", src: ["nl-rug-fee", "nl-ind-fees"] }
     ],
@@ -348,7 +348,7 @@ window.CE_DATA = (function () {
     ],
     docsSrc: ["nl-ind-student"],
     watch: [
-      { text: "The IND can adjust its required amounts during the year. Check the income requirements page right before you pay.", src: ["nl-ind-income"] }
+      { text: "The IND amounts shown are valid until 31 December 2026 and are reset each 1 January. If you apply in 2027, check the income requirements page first.", src: ["nl-ind-income", "nl-ind-2026"] }
     ],
     links: [
       { label: "IND: student residence permit", url: "https://ind.nl/en/residence-permits/study/student-residence-permit-for-university-or-higher-professional-education" },
@@ -534,7 +534,7 @@ window.CE_DATA = (function () {
     headline: function () { return "Get a national (D) study visa before you travel, then apply online (MOS) for a temporary residence permit."; },
     headSrc: ["pl-study-gov", "pl-mos-studies"],
     fundsEURmonth: 1010 / FX.PLN, fundsYearEUR: 1010 * 12 / FX.PLN, fundsCurrency: "PLN",
-    funds: { short: "PLN 1,010/month", text: "At least PLN 1,010 a month (≈ €238), plus return travel, tuition and housing", note: "Legal minimum for a single person since 1 January 2025. A return ticket replaces the travel amount.", conf: "official", src: ["pl-funds", "pl-uw-funds"] },
+    funds: { short: "PLN 1,010/month", text: "At least PLN 1,010 a month (≈ €226), plus return travel, tuition and housing", note: "Legal minimum for a single person since 1 January 2025. A return ticket replaces the travel amount.", conf: "official", src: ["pl-funds", "pl-uw-funds"] },
     fees: [
       { label: "National (D) visa", eur: 200, note: "From 1 January 2026 (was €135)", conf: "official", src: ["pl-visa-fee-2026", "pl-visa-fee-2024"] },
       { label: "Temporary residence permit (PLN 340) + card (PLN 100)", eur: Math.round(440 / FX.PLN), conf: "official", src: ["pl-udsc-fees"] }
@@ -562,7 +562,8 @@ window.CE_DATA = (function () {
     docsSrc: ["pl-study-gov", "pl-b2"],
     watch: [
       { text: "The national visa fee rose to €200 on 1 January 2026.", src: ["pl-visa-fee-2026"] },
-      { text: "Poland tightened student admissions in 2025: B2 language proof and stricter checks on universities.", src: ["pl-b2", "pl-notes"] }
+      { text: "Poland tightened student admissions in 2025: B2 language proof and stricter checks on universities.", src: ["pl-b2", "pl-notes"] },
+      { text: "Some Polish consulate pages still list older funds figures (PLN 776 a month for the visa). The figure above is the legal minimum; follow the checklist of the consulate you apply to.", src: ["pl-dtype-visa", "pl-funds"] }
     ],
     links: [
       { label: "Study in Poland: visa and application", url: "https://study.gov.pl/visa-application" },
@@ -582,7 +583,7 @@ window.CE_DATA = (function () {
     headline: function () { return "Apply online for a residence permit for studies and get it before you travel."; },
     headSrc: ["se-mv-apply"],
     fundsEURmonth: 10656 / FX.SEK, fundsYearEUR: 10656 * 10 / FX.SEK, fundsCurrency: "SEK", fundsMonths: 10,
-    funds: { short: "SEK 10,656/month", text: "SEK 10,656 a month (≈ €969), for 10 months of each study year", note: "2026 amount. Reduced if housing or food is provided free.", conf: "multi", src: ["se-mdu", "se-kau", "se-mv-apply"] },
+    funds: { short: "SEK 10,656/month", text: "SEK 10,656 a month (≈ €951), for 10 months of each study year", note: "Amount for applications made in 2026. Reduced if housing or food is provided free. Check the Migration Agency page if you apply in 2027.", conf: "multi", src: ["se-mdu", "se-kau", "se-mv-apply"] },
     fees: [
       { label: "University Admissions application", eur: Math.round(900 / FX.SEK), note: "SEK 900", conf: "official", src: ["se-ua-fee"] },
       { label: "Residence permit", eur: Math.round(1500 / FX.SEK), note: "SEK 1,500", conf: "official", src: ["se-mv-apply"] }
@@ -674,7 +675,7 @@ window.CE_DATA = (function () {
       { when: "At the border", title: "Register in the Entry/Exit System (EES)",
         body: "Your fingerprints and a face photo are recorded on first entry. EES has been fully operational since 10 April 2026.", src: ["ees-full"] },
       { when: "Not yet", title: "No ETIAS needed yet",
-        body: "ETIAS (€20 once it starts) is not in operation; the EU will announce a start date several months in advance. Ignore websites that charge for it today.", src: ["etias-home", "etias-fee", "fragomen-etias"] }
+        body: "ETIAS (€20 once it starts) is not in operation, and on 30 November 2026 the EU had still announced no start date. It says it will announce one several months in advance. Ignore websites that charge for it today.", src: ["etias-home", "etias-fee", "fragomen-etias"] }
     ],
     visaDocs: [
       "Schengen visa application form, signed",
@@ -857,6 +858,8 @@ window.CE_DATA = (function () {
     "pl-b2": ["o", "Ministry of Science and Higher Education", "2025, July 31", "Regulation of 30 July 2025 on documents certifying knowledge of the language of instruction", "https://www.gov.pl/web/nauka/rozporzadzenie-ministra-nauki-i-szkolnictwa-wyzszego-z-dnia-30-lipca-2025-r-w-sprawie-rodzajow-dokumentow-poswiadczajacych-znajomosc-jezyka-w-ktorym-odbywa-sie-ksztalcenie-na-studiach-zostalo-ogloszone-w-dniu-31-lipca-2025-r-w-dzienniku-ustaw-rzeczypospolitej-polskiej-pod-poz-1045"],
     "pl-study-gov": ["o", "Study in Poland (NAWA)", "n.d.", "Visa and application", "https://study.gov.pl/visa-application"],
     "pl-iran-visa": ["o", "Embassy of Poland in Iran (Gov.pl)", "n.d.", "D-type national visa", "https://www.gov.pl/web/iran-en/d-type-national-visa"],
+    "pl-dtype-visa": ["o", "Polish embassies and consulates (Gov.pl)", "n.d.", "D-Type national visa", "https://www.gov.pl/web/usa-en/d-type-national-visa"],
+    "ecb-fx": ["o", "European Central Bank", "2026, November 27", "Euro foreign exchange reference rates", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"],
     "pl-notes": ["s", "Notes from Poland", "2025, June 2", "Poland introduces tougher new rules for foreign students and economic migrants", "https://notesfrompoland.com/2025/06/02/poland-introduces-tougher-new-rules-for-foreign-students-and-economic-migrants/"],
 
     // Sweden

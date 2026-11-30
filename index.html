@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClearEntry</title>
-<meta name="description" content="Pick your passport and your EU destination to get the exact visa steps, documents, costs and deadlines, each rule dated and linked to its official source.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<meta name="description" content="Choose your passport and your EU destination to see the visa steps, documents, fees and deadlines. Each fact links to its official source.">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -15,14 +13,14 @@
 <header class="site-head">
   <div class="wrap">
     <a class="brand" href="#tool" aria-label="ClearEntry home">
-      <span class="brand-name">Clear<b>Entry</b></span>
-      <span class="brand-tag">EU STUDY &amp; TRAVEL ENTRY CHECKER</span>
+      <span class="brand-name">ClearEntry</span>
+      <span class="brand-tag">Entry rules for students and travellers in the EU</span>
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#tool">Checker</a>
       <a href="#compare">Compare</a>
       <a href="#changes">What changed</a>
-      <a href="#sources">Sources &amp; AI use</a>
+      <a href="#sources">Sources and AI use</a>
     </nav>
   </div>
 </header>
@@ -34,58 +32,39 @@
 <div id="tool" data-view>
   <div class="wrap">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">For students and travellers heading to the EU</p>
-        <h1 id="hero-title">Your passport. Your destination. The exact steps.</h1>
-        <p class="lede">Every EU country runs its own student visa process, and the rules keep changing. ClearEntry turns them into one personal checklist, with costs, deadlines and a numbered source for every fact, plus the embassy pages for your passport and destination.</p>
-        <div class="trust">
-          <span>Rules checked <span data-verified>24 Sep 2026</span></span>
-          <span><span data-count-origins>43</span> passports</span>
-          <span>27 EU countries</span>
-          <span><span data-count-emb>150</span> embassy pages</span>
-          <span>Every fact numbered and cited</span>
-        </div>
-      </div>
+      <h1 id="hero-title">Visa and entry rules for studying in or visiting the EU</h1>
+      <p class="lede">Choose your passport and the country you are going to. You get the steps, documents, fees and deadlines for that route. Every fact links to the official source it came from.</p>
+      <p class="small muted">Rules last checked <span data-verified>30 Nov 2026</span>. <span data-count-origins>43</span> passports, 27 EU countries and <span data-count-emb>150</span> embassy pages.</p>
 
-      <form class="datapage" id="picker" aria-label="Choose your trip" onsubmit="return false">
-        <div class="datapage-head">
-          <span class="eyebrow">Type / Type P · Checker</span>
-          <span class="eyebrow">ClearEntry</span>
-        </div>
-        <div class="datapage-body">
-          <div class="field-row">
-            <div class="field">
-              <label for="origin">Passport (nationality)</label>
-              <select id="origin"></select>
-            </div>
-            <div class="field">
-              <label for="dest">Destination</label>
-              <select id="dest"></select>
-            </div>
+      <form class="picker" id="picker" aria-label="Choose your trip" onsubmit="return false">
+        <div class="field-row">
+          <div class="field">
+            <label for="origin">Your passport</label>
+            <select id="origin"></select>
           </div>
-          <fieldset class="field" style="border:0;padding:0;margin:0">
-            <legend class="label" style="padding:0;margin-bottom:6px">Purpose</legend>
-            <div class="seg">
-              <input type="radio" name="purpose" id="p-study" value="study">
-              <label for="p-study">Study &gt; 90 days<small>Degree or long course</small></label>
-              <input type="radio" name="purpose" id="p-short" value="short">
-              <label for="p-short">Short stay ≤ 90 days<small>Travel, visit, short course</small></label>
-            </div>
-          </fieldset>
+          <div class="field">
+            <label for="dest">Where you are going</label>
+            <select id="dest"></select>
+          </div>
         </div>
-        <div class="mrz" id="mrz" aria-hidden="true"></div>
+        <fieldset class="field">
+          <legend class="label">Purpose of the trip</legend>
+          <div class="seg">
+            <input type="radio" name="purpose" id="p-study" value="study">
+            <label for="p-study">Study for more than 90 days<small>Degree or long course</small></label>
+            <input type="radio" name="purpose" id="p-short" value="short">
+            <label for="p-short">Short stay, 90 days or less<small>Travel, visit or short course</small></label>
+          </div>
+        </fieldset>
       </form>
     </section>
 
     <!-- result -->
     <section class="result" id="result" aria-live="polite" aria-labelledby="r-title">
-      <article class="sticker">
-        <div class="sticker-band"><span id="band-route"></span><span id="band-checked"></span></div>
-        <div class="sticker-main">
-          <p class="eyebrow" id="r-title"></p>
-          <h2 id="r-headline"></h2>
-          <div class="chips" id="r-chips"></div>
-        </div>
+      <article class="summary">
+        <p class="meta"><span id="r-title"></span> · <span id="band-route"></span> · <span id="band-checked"></span></p>
+        <h2 id="r-headline"></h2>
+        <div class="chips" id="r-chips"></div>
         <div class="figures" id="r-figures"></div>
       </article>
 
@@ -97,14 +76,14 @@
           </div>
 
           <section class="panel" aria-labelledby="steps-h">
-            <div class="panel-head"><h3 id="steps-h">Your steps, in order</h3><span class="eyebrow">Timeline</span></div>
+            <div class="panel-head"><h3 id="steps-h">Your steps, in order</h3></div>
             <div class="panel-body"><ol class="steps" id="r-steps"></ol></div>
           </section>
 
           <section class="panel" aria-labelledby="docs-h">
             <div class="panel-head">
               <h3 id="docs-h">Document checklist<span id="r-docs-cite"></span></h3>
-              <span class="eyebrow" id="r-progress-label"></span>
+              <span class="small muted" id="r-progress-label"></span>
             </div>
             <div class="panel-body">
               <div class="progress" aria-hidden="true"><span id="r-progress"></span></div>
@@ -117,13 +96,13 @@
 
           <div class="scam">
             <h3>Protect yourself from scams</h3>
-            <p class="small">Governments never sell "guaranteed" visas. Book appointments only through the official site or the visa centre it names, never through resellers. Pay fees only on official portals. The embassy links under "Sources" at the bottom of this result go to official government websites.</p>
+            <p class="small">Governments never sell guaranteed visas. Book appointments only through the official site or the visa centre it names, never through resellers. Pay fees only on official portals. The embassy links under Sources at the bottom of this result go to official government websites.</p>
           </div>
         </div>
 
         <aside class="stack aside-sticky" aria-label="Costs and sources">
           <section class="panel" id="r-money" aria-labelledby="money-h">
-            <div class="panel-head"><h3 id="money-h">Money</h3><span class="eyebrow">Before you apply</span></div>
+            <div class="panel-head"><h3 id="money-h">Money</h3></div>
             <div class="panel-body">
               <table class="money"><tbody id="r-money-table"></tbody></table>
               <p class="small muted" id="r-money-note"></p>
@@ -145,12 +124,12 @@
       <section class="panel result-sources" id="r-refs" aria-labelledby="refs-title">
         <div class="panel-head">
           <h3 id="refs-title">Sources</h3>
-          <span class="eyebrow" id="r-refs-count"></span>
+          <span class="small muted" id="r-refs-count"></span>
         </div>
         <div class="panel-body">
           <div class="src-grid">
             <div class="src-box">
-              <h4 id="r-emb-h">Embassy / where to apply</h4>
+              <h4 id="r-emb-h">Embassy and where to apply</h4>
               <ul class="links" id="r-emb"></ul>
               <p class="small muted" id="r-emb-note"></p>
             </div>
@@ -162,7 +141,7 @@
           </div>
           <h4>Cited in this result</h4>
           <ol class="refs numbered" id="r-sources"></ol>
-          <p class="small muted">Numbers in square brackets above link here. <span class="conf official">Official source</span> confirmed on a government or EU site · <span class="conf multi">2+ sources</span> confirmed by at least two independent sources · <span class="conf check">Verify</span> single source or sources disagree. The full list is under <a href="#src-refs">Sources &amp; AI use</a>.</p>
+          <p class="small muted">The numbers in square brackets above link here. <span class="conf official">Official source</span> confirmed on a government or EU site. <span class="conf multi">2+ sources</span> confirmed by at least two independent sources. <span class="conf check">Verify</span> only one source, or sources disagree. The full list is under <a href="#src-refs">Sources and AI use</a>.</p>
         </div>
       </section>
       <p class="small muted">ClearEntry gives general information, not legal advice. Rules can change after the date shown. Always confirm with the official link before you pay or apply.</p>
@@ -171,9 +150,8 @@
     <!-- compare -->
     <section class="section" id="compare" aria-labelledby="compare-h">
       <div class="section-head">
-        <p class="eyebrow">Compare destinations</p>
         <h2 id="compare-h">Your study options on <span id="cmp-origin">an Indian</span> passport</h2>
-        <p class="lede">The same degree abroad can mean very different entry routes, funds and work rights. Select a country name to open its full checklist.</p>
+        <p class="lede">The same degree can mean a different entry route, different funds and different work rights depending on the country. Select a country name to open its full checklist.</p>
       </div>
       <div class="table-wrap">
         <table class="grid">
@@ -181,10 +159,10 @@
           <tbody id="cmp-body"></tbody>
         </table>
       </div>
-      <p class="small muted" style="margin-top:8px">* Converted to euros at about 11.0 SEK and 4.25 PLN per euro (September 2026). Ireland shows €833 because it requires €10,000 for an academic year; Italy's yearly amount is shown per month. Fees are visa and residence-permit fees for your passport; "+" means at least one more fee is set per country (see the full guide). Tuition is set by each institution and is not shown. Every figure is cited in the country's full guide above.</p>
+      <p class="small muted note">* Converted to euros at the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">European Central Bank reference rates</a> of 27 November 2026 (about 11.21 SEK and 4.47 PLN per euro). Ireland shows €833 because it requires €10,000 for an academic year. Italy's yearly amount is shown per month. Fees are visa and residence-permit fees for your passport. A "+" means at least one more fee is set per country (see the full guide). Tuition is set by each institution and is not shown. Every figure is cited in the country's full guide above.</p>
 
-      <figure class="chart" id="cmp-chart" style="margin:24px 0 0">
-        <figcaption style="display:grid;gap:4px;margin-bottom:10px">
+      <figure class="chart" id="cmp-chart">
+        <figcaption>
           <h3>Living costs you must prove, per month</h3>
           <span class="small muted">In euros, 2026 legal minimums. Your destination is highlighted. Poland also requires a return ticket and paid tuition.</span>
         </figcaption>
@@ -195,15 +173,15 @@
     <!-- changes -->
     <section class="section" id="changes" aria-labelledby="changes-h">
       <div class="section-head">
-        <p class="eyebrow">Change log</p>
-        <h2 id="changes-h">What changed in the last 16 months</h2>
-        <p class="lede">Every rule change we found between May 2025 and August 2026 that affects the countries in this checker, each linked to its source. A guide written a year ago will be out of date on several of these.</p>
+        <h2 id="changes-h">What changed since May 2025</h2>
+        <p class="lede">These are the rule changes we found between May 2025 and August 2026 that affect the countries in this checker, each linked to its source. A guide written a year ago will be out of date on several of them.</p>
+        <p>On 30 November 2026 we checked again the funds figures for the eight full guides, the ETIAS and EES status, the EU list of visa-exempt countries and the exchange rates. We found no further rule change since 24 September 2026. Some figures reset on 1 January 2027 (the Netherlands and Sweden publish new amounts each year), so check those pages if you apply next year.</p>
       </div>
-      <div class="stat-row">
-        <div class="stat"><span class="v" id="changes-count">19</span><span class="k">rule changes logged, May 2025 – Aug 2026</span></div>
-        <div class="stat"><span class="v">+43%</span><span class="k">France: funds to prove rose from €615 to €877.50 a month (1 Aug 2026)</span></div>
-        <div class="stat"><span class="v">+46.5%</span><span class="k">Italy: funds to prove rose from €6,947 to €10,180 a year (2026/27)</span></div>
-      </div>
+      <ul class="key-changes">
+        <li><strong><span id="changes-count">19</span> rule changes</strong> logged between May 2025 and August 2026.</li>
+        <li><strong>France:</strong> the funds you must prove rose 43%, from €615 to €877.50 a month (1 August 2026).</li>
+        <li><strong>Italy:</strong> the funds you must prove rose 47%, from €6,947 to €10,180 a year (2026/27).</li>
+      </ul>
       <ol class="timeline" id="changes-list" reversed></ol>
     </section>
   </div>
@@ -215,7 +193,7 @@
 <div id="sources" data-view hidden>
   <div class="wrap report">
     <nav class="toc" aria-label="Sources contents">
-      <span class="eyebrow">Sources &amp; AI use</span>
+      <strong>Sources and AI use</strong>
       <a href="#src-method">How we built the rulebook</a>
       <a href="#src-fixes">What verification changed</a>
       <a href="#src-refs">References (APA 7)</a>
@@ -225,63 +203,66 @@
     </nav>
     <div class="article">
       <section id="src-method" aria-labelledby="src-method-h">
-        <p class="eyebrow">Method</p>
         <h1 id="src-method-h">How we built the rulebook</h1>
         <ol>
-          <li><strong>Scope.</strong> <span data-count-origins>43</span> passports × 27 EU destinations. Eight destinations (France, Germany, the Netherlands, Spain, Italy, Ireland, Poland, Sweden) have full guides; the other 19 have basic guides linked to each country's official study-permit page. Schengen short-stay rules apply to all.</li>
-          <li><strong>Source hierarchy.</strong> EU law and the responsible authority's own page first; then the destination's embassy or consulate in the applicant's country; then universities and national study agencies. Secondary sources (news, law firms) appear only where an official source agrees.</li>
+          <li><strong>Scope.</strong> <span data-count-origins>43</span> passports and 27 EU destinations. Eight destinations (France, Germany, the Netherlands, Spain, Italy, Ireland, Poland, Sweden) have full guides. The other 19 have basic guides linked to each country's official study-permit page. Schengen short-stay rules apply to all.</li>
+          <li><strong>Source hierarchy.</strong> EU law and the responsible authority's own page first. Then the destination's embassy or consulate in the applicant's country. Then universities and national study agencies. Secondary sources (news, law firms) appear only where an official source agrees.</li>
           <li><strong>Both sides of the trip.</strong> For each passport we searched each destination's foreign-service website (diplo.de, esteri.it, exteriores.gob.es, gov.pl, ireland.ie, swedenabroad.se, netherlandsandyou.nl, France-Visas) and list <span data-count-emb>150</span> embassy and consulate pages. Where we found no country-specific page, the checker shows the destination's worldwide portal instead. We also list the foreign ministry of every passport country and, for US, UK, Canadian and Australian passports, their government's travel advice for each destination.</li>
-          <li><strong>Numbered citations.</strong> Every fact in a result carries a number in square brackets. The numbers are listed under <em>Sources</em> at the bottom of that result, together with the embassy and government links for the chosen countries.</li>
-          <li><strong>Confidence labels.</strong> Key figures carry one: <span class="conf official">Official source</span> <span class="conf multi">2+ sources</span> <span class="conf check">Verify</span>. "Verify" means we found one source only, or sources disagree.</li>
-          <li><strong>Date.</strong> Everything was checked on <strong data-verified>24 Sep 2026</strong>. Dated changes go into the <a href="#changes">change log</a>.</li>
-          <li><strong>Limitation.</strong> Our research tool could not open government websites directly (its network blocked them). We therefore checked each fact through web searches restricted to official government and EU domains, reading the official pages' text as the search engine returned it. Where that did not confirm an exact figure, the fact is labelled "Verify". Open the linked official page before you rely on any figure.</li>
+          <li><strong>Numbered citations.</strong> Every fact in a result carries a number in square brackets. The numbers are listed under Sources at the bottom of that result, together with the embassy and government links for the chosen countries.</li>
+          <li><strong>Confidence labels.</strong> Key figures carry one: <span class="conf official">Official source</span> <span class="conf multi">2+ sources</span> <span class="conf check">Verify</span>. Verify means we found one source only, or the sources disagree.</li>
+          <li><strong>Date.</strong> Facts were first checked on 24 September 2026. The key figures were checked again on <strong data-verified>30 Nov 2026</strong>. Dated changes go into the <a href="#changes">change log</a>.</li>
+          <li><strong>Limitation.</strong> Our research tool could not open government websites directly because its network blocked them. We therefore checked each fact through web searches restricted to official government and EU domains, reading the text of the official pages as the search engine returned it. Where that did not confirm an exact figure, the fact is labelled Verify. Open the linked official page before you rely on any figure.</li>
         </ol>
       </section>
 
       <section id="src-fixes" aria-labelledby="src-fixes-h">
-        <p class="eyebrow">Corrections</p>
         <h2 id="src-fixes-h">What verification changed</h2>
         <p>Re-checking every fact against official pages corrected our first version in these places:</p>
         <ul>
           <li>France: validating the student VLS-TS now costs €150, not €50 (taxes raised on 1 May 2026).</li>
           <li>Poland: the national visa fee is €200 since 1 January 2026, not €80.</li>
-          <li>Italy: the post-study job-search permit lasts 9–12 months, not a flat 12.</li>
+          <li>Italy: the post-study job-search permit lasts 9 to 12 months, not a flat 12.</li>
           <li>Sweden: the maintenance requirement is counted over 10 months a year, not 12.</li>
           <li>Germany: Brazilian citizens can also enter visa-free and apply for a student permit in Germany.</li>
-          <li>Ireland: new courses no longer join the ILEP list; providers now need TrustEd Ireland authorisation.</li>
-          <li>Spain: the student visa fee varies by nationality, and the length of the post-study permit could not be confirmed, so it is marked "Verify".</li>
+          <li>Ireland: new courses no longer join the ILEP list. Providers now need TrustEd Ireland authorisation.</li>
+          <li>Spain: the student visa fee varies by nationality, and the length of the post-study permit could not be confirmed, so it is marked Verify.</li>
           <li>Refusal rates: we removed figures that came only from secondary sources and kept the European Commission's 2025 statistics.</li>
           <li>Tuition estimates were removed. Fees differ by institution and programme, so the checker shows only official government fees.</li>
+        </ul>
+        <h3>Update of 30 November 2026</h3>
+        <ul>
+          <li>Exchange rates for the Polish zloty and Swedish krona now use the European Central Bank rates of 27 November 2026.</li>
+          <li>ETIAS: the EU had still announced no start date on 30 November 2026, so the checker still tells travellers they do not need it.</li>
+          <li>The Netherlands and Sweden: the monthly funds are the 2026 amounts, and the guides now say that new amounts apply from 1 January 2027.</li>
+          <li>Poland: some consulate pages still list older funds figures, so the guide now tells applicants to follow the checklist of their own consulate.</li>
+          <li>Funds for Germany (€992 a month), Italy (€10,179.85 a year), Ireland (€10,000), France (€877.50) and Spain (€600) were confirmed unchanged.</li>
         </ul>
       </section>
 
       <section id="src-refs" aria-labelledby="src-refs-h">
-        <p class="eyebrow">Reference list</p>
         <h2 id="src-refs-h">References (APA 7th edition)</h2>
         <p class="small muted" id="ref-counts"></p>
-        <p class="small">Sorted by author. "n.d." marks a page with no publication date; we checked all pages on 24 September 2026.</p>
+        <p class="small">Sorted by author. "n.d." marks a page with no publication date. We checked all pages on 24 September 2026 and the key figures again on 30 November 2026.</p>
         <ul class="refs" id="ref-list"></ul>
       </section>
 
       <section id="src-emb" aria-labelledby="src-emb-h">
-        <p class="eyebrow">Embassies and ministries</p>
         <h2 id="src-emb-h">Embassy pages by passport country</h2>
         <p>For each passport: the destination embassies and consulates we found on the destinations' own foreign-service websites, and the passport country's foreign ministry. Where a destination is missing, use its worldwide portal: <a href="https://france-visas.gouv.fr/en/" target="_blank" rel="noopener">France-Visas</a>, <a href="https://digital.diplo.de/navigator/en/visa" target="_blank" rel="noopener">Germany's Visa Navigator</a>, <a href="https://www.netherlandsworldwide.nl/visa-the-netherlands/mvv-long-stay" target="_blank" rel="noopener">NetherlandsWorldwide</a>, <a href="https://www.exteriores.gob.es/en/EmbajadasConsulados/Paginas/index.aspx" target="_blank" rel="noopener">Spain's embassy directory</a>, <a href="https://vistoperitalia.esteri.it/" target="_blank" rel="noopener">Visa for Italy</a>, <a href="https://www.irishimmigration.ie/visa-offices/" target="_blank" rel="noopener">Irish visa offices</a>, <a href="https://secure.e-konsulat.gov.pl" target="_blank" rel="noopener">e-Konsulat (Poland)</a>, <a href="https://www.swedenabroad.se/en/embassies/" target="_blank" rel="noopener">Sweden Abroad</a>.</p>
         <div class="emb-list" id="emb-list"></div>
       </section>
 
       <section id="src-ai" aria-labelledby="src-ai-h">
-        <p class="eyebrow">Transparency</p>
         <h2 id="src-ai-h">AI use statement</h2>
-        <p>The course allows AI if we cite it and explain how we used it, including the prompts. We used <strong>Claude (Anthropic), through Claude Code</strong>, on 24 September 2026, to:</p>
+        <p>The course allows AI if we cite it and explain how we used it, including the prompts. We used <strong>Claude (Anthropic), through Claude Code</strong>, on 24 September and 30 November 2026, to:</p>
         <ul>
           <li>search official government, embassy and EU websites for the current visa and study-permit rules, and record a source for each fact;</li>
           <li>write the code for this website (HTML, CSS, JavaScript);</li>
-          <li>draft the Environmental and Legal rows and the "Revised" columns of our PESTEL (kept in the project documents, not on this site).</li>
+          <li>draft the Environmental and Legal rows and the Revised columns of our PESTEL (kept in the project documents, not on this site).</li>
         </ul>
         <div class="callout crit">
           <h3>To complete before submission (group)</h3>
-          <p>Describe what the group checked, changed and decided yourselves, e.g. "We opened every 'Verify' item on the official site, corrected X, and checked the embassy links for our own passports."</p>
+          <p>Describe what the group checked, changed and decided yourselves, for example: "We opened every Verify item on the official site, corrected X, and checked the embassy links for our own passports."</p>
         </div>
         <details>
           <summary><strong>Prompt 1</strong> (first version, verbatim)</summary>
@@ -290,13 +271,16 @@
 Pasted before the request as context: our draft PESTEL table ("PESTEL on your first workable problem") and our problem-statement table.</pre>
         </details>
         <details>
-          <summary><strong>Prompt 2</strong> (this version, verbatim)</summary>
+          <summary><strong>Prompt 2</strong> (second version, verbatim)</summary>
           <pre class="prompt">remove the whole business case side as it´s not going to be useful here, but instead add more sources, scrape embassy websites both the local country and the country your travelling to and make sure all info is correct, also have cited sources for each specific country when you select it on the bottom of the page, way more sources and add 25 more countries and make the and verify all information everywhere and also remove the estimation for tution fee</pre>
+        </details>
+        <details>
+          <summary><strong>Prompt 3</strong> (this version, verbatim)</summary>
+          <pre class="prompt">Can you please update the website so information is to date and make it white and less AI isch</pre>
         </details>
       </section>
 
       <section id="src-legal" aria-labelledby="src-legal-h">
-        <p class="eyebrow">Disclaimer</p>
         <h2 id="src-legal-h">Information, not legal advice</h2>
         <p>ClearEntry is a student project prototype. It gives general information about public rules, checked on the date shown. It is not legal advice and cannot guarantee a visa outcome. Always confirm on the official website before you pay or apply.</p>
       </section>
@@ -307,7 +291,7 @@ Pasted before the request as context: our draft PESTEL table ("PESTEL on your fi
 
 <footer class="site-foot">
   <div class="wrap">
-    <p><strong>ClearEntry</strong> · Business Organisation group project prototype · Rules checked <span data-verified>24 Sep 2026</span>.</p>
+    <p><strong>ClearEntry</strong>, a Business Organisation group project prototype. Rules last checked <span data-verified>30 Nov 2026</span>.</p>
     <p>General information, not legal advice. Always confirm with the official source before you apply.</p>
   </div>
 </footer>

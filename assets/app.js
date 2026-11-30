@@ -88,15 +88,6 @@
     });
   }
 
-  /* ---------- MRZ strip ---------- */
-  function pad(s, n) { s = s.toUpperCase().replace(/[^A-Z0-9]/g, "<"); while (s.length < n) s += "<"; return s.slice(0, n); }
-  function renderMRZ() {
-    var o = ORIGIN[state.origin];
-    var l1 = pad("P<" + o.code + "<<" + o.name.replace(/\s+/g, "<") + "<<APPLICANT", 44);
-    var l2 = pad(state.dest + "<<" + (state.purpose === "study" ? "STUDY<GT<90D" : "VISIT<LE<90D") + "<<CHECKED<" + D.VERIFIED.replace(/-/g, ""), 44);
-    $("#mrz").textContent = l1 + "\n" + l2;
-  }
-
   /* ---------- rule resolution ----------
    * Every text item is { text, src } so the renderer can attach numbered citations. */
   function resolve() {
@@ -397,10 +388,10 @@
     resetRefs();
     var r = resolve();
     var o = r.o;
-    var purposeLabel = r.purpose === "study" ? "STUDY > 90 DAYS" : "SHORT STAY ≤ 90 DAYS";
-    $("#band-route").textContent = o.code + " → " + r.code + " · " + purposeLabel;
-    $("#band-checked").textContent = "RULES CHECKED " + fmtDate(D.VERIFIED).toUpperCase();
-    $("#r-title").textContent = o.name + " passport → " + r.name;
+    var purposeLabel = r.purpose === "study" ? "Study for more than 90 days" : "Short stay, 90 days or less";
+    $("#band-route").textContent = purposeLabel;
+    $("#band-checked").textContent = "Rules checked " + fmtDate(D.VERIFIED);
+    $("#r-title").textContent = o.name + " passport to " + r.name;
     $("#r-headline").innerHTML = esc(r.headline.text) + cite(r.headline.src);
     $("#r-chips").innerHTML = r.chips.map(function (c) { return '<span class="chip ' + c[0] + '">' + esc(c[1]) + "</span>"; }).join("");
     $("#r-figures").innerHTML = r.figures.map(function (f) {
@@ -670,7 +661,6 @@
   }
 
   function renderAll() {
-    renderMRZ();
     renderResult();
     if (!$("#tool").hidden) renderCompare();
   }

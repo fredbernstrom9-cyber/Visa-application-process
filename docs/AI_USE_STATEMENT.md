@@ -4,13 +4,13 @@ The course allows AI "provided that students clearly cite the sources they used 
 
 ## Tool
 
-- **Claude** (Anthropic), used through **Claude Code**, on 24 September 2026.
+- **Claude** (Anthropic), used through **Claude Code**, on 24 September and 30 November 2026.
 
 ## What we used it for
 
 1. **Research:** web searches for current (2026) visa and study-permit rules in the EU, restricted to official government, embassy and EU domains, with a source recorded for each fact (see the website's *Sources & AI use* page, `assets/data.js` and `assets/embassies.js`).
 2. **Embassy pages:** for each of the 43 passports, searches on each destination's foreign-service website to find the embassy or consulate page that applies, plus each passport country's foreign ministry.
-3. **Code:** writing the website (HTML, CSS, JavaScript) in this repository.
+3. **Code:** writing the website (HTML, CSS, JavaScript) in this repository, including the plain white redesign of 30 November 2026.
 4. **Drafting analysis:** the new Environmental and Legal rows and all "Revised" columns of our PESTEL (`docs/PESTEL.md`). An earlier version of the site also had a business-case page drafted by the AI; we removed it in the second round.
 
 ## What the group did (complete before submission)
@@ -27,14 +27,20 @@ Im doing a group project in Business organisation, the goal is just to get the h
 
 Pasted before the request as context: our draft PESTEL table ("PESTEL on your first workable problem") and our problem-statement table (problem, goal, root cause, users, size, segment, alternatives, competitors, sources).
 
-**Prompt 2 (current version)**
+**Prompt 2 (second version)**
 
 ```
 remove the whole business case side as it´s not going to be useful here, but instead add more sources, scrape embassy websites both the local country and the country your travelling to and make sure all info is correct, also have cited sources for each specific country when you select it on the bottom of the page, way more sources and add 25 more countries and make the and verify all information everywhere and also remove the estimation for tution fee
 ```
 
+**Prompt 3 (current version)**
+
+```
+Can you please update the website so information is to date and make it white and less AI isch
+```
+
 ## Limits of the AI output
 
 - The AI's research environment could not open government websites directly (its network blocked them). Facts were therefore checked through web searches restricted to official government and EU domains, using the text of the official pages as the search engine returned it. Facts that could not be confirmed exactly are marked **Verify** in the checker and must be checked by hand.
-- Re-checking corrected several figures from the first version (listed on the website under *What verification changed*). Rules can change after 24 September 2026.
+- Re-checking corrected several figures from the first version (listed on the website under *What verification changed*). The key figures were checked again on 30 November 2026 and nothing had changed since 24 September. Rules can change after 30 November 2026.
 - The embassy list covers the pages the searches found (150). Where a passport–destination pair has none, the checker points to the destination's worldwide portal.

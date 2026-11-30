@@ -21,7 +21,9 @@ The site has two views:
 - **27 EU destinations.** Full guides for France, Germany, Netherlands, Spain, Italy, Ireland, Poland and Sweden; basic guides for the other 19, each linked to that country's official study-permit page. Schengen short-stay rules (visa or visa-free, EES, ETIAS status, 90/180) apply to all.
 - **Sources:** about 150 cited sources, almost all official, plus 150 embassy and consulate pages and the foreign ministry of each of the 43 passport countries.
 - **No tuition estimates.** Tuition is set by each institution, so the checker shows only official government fees.
-- **Rules checked:** 24 September 2026. Key figures carry a confidence label: *Official source*, *2+ sources* or *Verify*.
+- **Rules checked:** first on 24 September 2026, with the key figures (funds, ETIAS and EES status, the EU visa-exempt list, exchange rates) checked again on 30 November 2026. Key figures carry a confidence label: *Official source*, *2+ sources* or *Verify*.
+- **Exchange rates:** Polish zloty and Swedish krona amounts use the ECB reference rates of 27 November 2026 (`FX` in `assets/data.js`).
+- **Design:** plain white page, system fonts and a single blue, with no dark mode, web fonts or decorative effects.
 
 ## Run it
 
@@ -48,7 +50,7 @@ All rules live in [`assets/data.js`](assets/data.js):
 1. Edit the figure in `DEST.<CODE>` (e.g. `DEST.FRA.funds`), and set `conf` to `official`, `multi` or `check`.
 2. Point its `src` at one or more ids in `SOURCES` (add a new entry there if needed: type, publisher, date, title, URL). The checker numbers citations automatically.
 3. Add a line to `CHANGES` with the date and the source id.
-4. Update `VERIFIED` at the top of the file.
+4. Update `VERIFIED` and, for Polish and Swedish figures, `FX` at the top of the file.
 
 Embassy pages are in [`assets/embassies.js`](assets/embassies.js), keyed by passport code and then destination code.
 
@@ -56,7 +58,7 @@ Embassy pages are in [`assets/embassies.js`](assets/embassies.js), keyed by pass
 
 ```
 index.html                 checker and sources views
-assets/style.css           design tokens (light + dark), layout, components
+assets/style.css           plain white stylesheet: colours, layout, components
 assets/data.js             the rulebook: passports, destinations, change log, sources
 assets/embassies.js        embassy and consulate pages per passport and destination
 assets/app.js              checker logic, citations, comparison chart, routing
