@@ -77,15 +77,21 @@ Great but the website needs some more tweaking, like i need to look like an actu
 whats the vercel link to thos that anyone can access
 ```
 
-**Prompt 10 (current version)**
+**Prompt 10**
 
 ```
 Add even more sources i want 500+ sources on the page
 ```
 
+**Prompt 11 (current version)**
+
+```
+Name the page assisant to AI assisant and make it better its stinker right now
+```
+
 ## AI inside the website
 
-The Assistant page can call Claude when the site is opened inside claude.ai (the `sample` capability, which uses the viewer's own Claude account and asks for permission). It gives Claude four page tools that read the site's own rulebook, and it tells Claude to answer only from them and to cite the official URLs they return. Outside claude.ai the page uses simple keyword matching on the same rulebook and says that AI answers are not available.
+The AI Assistant page can call Claude when the site is opened inside claude.ai (the `sample` capability, which uses the viewer's own Claude account and asks for permission). It gives Claude six page tools that read the site's own rulebook, the user's plan and the library of official pages, and it tells Claude to answer only from them and to cite the official URLs they return. Outside claude.ai the page uses an intent-based engine over the same rulebook and plan (no language model) and shows an "Offline mode" label. Chats are kept in the user's own browser only.
 
 ## Limits of the AI output
 

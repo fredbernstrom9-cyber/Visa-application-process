@@ -10,7 +10,7 @@ The site is a set of pages, switched by the address hash:
 | **Check your route** (`#tool`) | Pick a passport, destination and purpose. The free result has the answer, the first three steps, money, key rules, and a **Sources** section with the embassy pages, your own government, every cited source and more official pages for the destination |
 | **My plan** (`#checklist`) | The paid product. A dashboard (progress ring, days to the start, next deadline, fees left), an "up next" card, and four phases of dated step cards with status (to do, in progress, done, overdue, due soon, open now), your own dates, notes and calendar links. Tabs for **Documents** (to do / in progress / ready, with notes), **Costs** (official fees, funds to show, your own costs, paid ticks, totals), **Calendar** (month view and agenda) and **Share and save** (.ics with reminders, print or save as PDF, printable file, copy as text, backup and restore, reset). Several plans can be kept at once |
 | **Pricing** (`#pricing`) | One plan at €29 per route (passport, destination and purpose), free check versus plan, questions. The prototype takes no payment and leaves the plan open |
-| **Assistant** (`#assistant`) | Ask questions in plain words. Inside claude.ai it uses Claude with page tools that read the rulebook and cite official pages (the `sample` capability). Everywhere else it answers from the same rulebook with simple keyword matching and says so |
+| **AI Assistant** (`#assistant`) | A chat page with the route picker, a plan card, popular questions, source chips under every answer, follow-up questions, a copy button, a kept chat history and "Ask AI" on each plan step. It knows your plan (next step, overdue steps, documents, fees left). Inside claude.ai it answers with Claude (the `sample` capability) using page tools that read the rules, your plan and the library of official pages. Everywhere else it answers from the same rulebook with an intent-based engine and a status label says "Offline mode" |
 | **Compare** (`#compare`) | Study options in all eight full-guide countries for the chosen passport, with a funds chart |
 | **Destinations** (`#destinations`) | All 27 EU countries; select one to open its plan |
 | **Passports** (`#passports`) | All 43 passports by region; select one to open the checker |
@@ -71,7 +71,7 @@ index.html                 all pages
 assets/style.css           the stylesheet: tokens, layout, components, plan app, print rules
 assets/data.js             the rulebook: passports, destinations, change log, sources
 assets/embassies.js        embassy and consulate pages per passport and destination (shown in each result)
-assets/assistant.js        the Assistant page: AI mode (claude.ai) and keyword fallback
+assets/assistant.js        the AI Assistant page: Claude mode (claude.ai) and the offline engine
 assets/app.js              checker logic, citations, comparison chart, routing, shared API for the other scripts (CE_CORE)
 assets/plan.js             the plan page: timeline, statuses, documents, costs, calendar, export, backup
 assets/site.js             home page example plan, mobile menu, page titles

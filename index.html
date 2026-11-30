@@ -21,7 +21,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="#tool">Check your route</a>
       <a href="#checklist">My plan</a>
-      <a href="#assistant">Assistant</a>
+      <a href="#assistant">AI Assistant</a>
       <a href="#destinations">Destinations</a>
       <a href="#compare">Compare</a>
       <a href="#guides">Guides</a>
@@ -130,7 +130,7 @@
   <section class="cta-band" aria-labelledby="cta-h">
     <div class="wrap">
       <h2 id="cta-h">Start with your route. It takes a minute.</h2>
-      <p class="btn-row"><a class="btn big on-dark" href="#tool">Check my route</a><a class="btn big ghost" href="#assistant">Ask the assistant</a></p>
+      <p class="btn-row"><a class="btn big on-dark" href="#tool">Check my route</a><a class="btn big ghost" href="#assistant">Ask the AI Assistant</a></p>
     </div>
   </section>
 </div>
@@ -275,6 +275,8 @@
           <h1 id="pl-route">Your plan</h1>
           <p class="muted" id="pl-purpose"></p>
         </div>
+        <div class="btn-row plan-head-actions">
+        <a class="btn light" href="#assistant">Ask the AI Assistant</a>
         <details class="route-pop" id="pl-change">
           <summary class="btn light">Change route</summary>
           <div class="route-form">
@@ -303,6 +305,7 @@
             </div>
           </div>
         </details>
+        </div>
       </div>
     </div>
   </section>
@@ -539,13 +542,25 @@
   </div>
 </div>
 
-<!-- ============ PAGE: ASSISTANT ============ -->
+<!-- ============ PAGE: AI ASSISTANT ============ -->
 <div id="assistant" data-view hidden>
-  <div class="wrap page">
-    <h1>Assistant</h1>
-    <p class="small muted" id="as-mode"></p>
-    <form class="picker" id="picker4" aria-label="Choose the trip to ask about" onsubmit="return false">
-      <div class="field-row">
+  <section class="page-head ai-head">
+    <div class="wrap">
+      <div class="ai-title">
+        <div class="ai-title-text">
+          <p class="eyebrow">AI Assistant</p>
+          <h1>AI Assistant</h1>
+          <p class="lede">Ask about visas, funds, work rights, documents and deadlines. Every answer links its official sources.</p>
+        </div>
+        <p class="ai-status" id="as-status" role="status"><span class="dot" aria-hidden="true"></span><span id="as-status-text">Starting</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap ai-layout">
+    <section class="card ai-route" aria-labelledby="as-route-h">
+      <h2 id="as-route-h">Your route</h2>
+      <form class="route-compact" id="picker4" aria-label="Choose the trip to ask about" onsubmit="return false">
         <div class="field">
           <label for="origin4">Your passport</label>
           <select id="origin4" data-bind="origin"></select>
@@ -554,37 +569,44 @@
           <label for="dest4">Where you are going</label>
           <select id="dest4" data-bind="dest"></select>
         </div>
-      </div>
-      <fieldset class="field">
-        <legend class="label">Purpose</legend>
-        <div class="pills">
-          <input type="radio" name="purpose4" id="a-study" value="study" data-bind="purpose">
-          <label for="a-study">Study, over 90 days</label>
-          <input type="radio" name="purpose4" id="a-short" value="short" data-bind="purpose">
-          <label for="a-short">Short stay, up to 90 days</label>
+        <fieldset class="field">
+          <legend class="label">Purpose</legend>
+          <div class="pills">
+            <input type="radio" name="purpose4" id="a-study" value="study" data-bind="purpose"><label for="a-study">Study</label>
+            <input type="radio" name="purpose4" id="a-short" value="short" data-bind="purpose"><label for="a-short">Short stay</label>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="ai-chat" aria-label="Chat with the AI Assistant">
+      <header class="ai-chat-head">
+        <div class="ai-chat-who">
+          <span class="avatar" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><strong>ClearEntry AI Assistant</strong><span class="small muted" id="as-route"></span></div>
         </div>
-      </fieldset>
-    </form>
-    <p class="meta">Asking about: <span id="as-route"></span></p>
-    <div class="chat" id="as-log" aria-live="polite"></div>
-    <form class="chat-form" id="as-form" onsubmit="return false">
-      <label for="as-input" class="sr-only">Your question</label>
-      <textarea id="as-input" rows="2" maxlength="500" placeholder="Ask about visas, funds, work rights, documents or deadlines"></textarea>
-      <div class="btn-row">
-        <button type="submit" class="btn" id="as-send">Send</button>
-        <button type="button" class="btn light" id="as-stop" hidden>Stop</button>
-        <button type="button" class="btn light" id="as-clear">New chat</button>
-      </div>
-    </form>
-    <div class="suggest">
-      <span class="small muted">Try:</span>
-      <button type="button" class="linklike" data-q="How much money do I need to study in Germany with an Indian passport?">How much money for Germany?</button>
-      <button type="button" class="linklike" data-q="What are the steps to study in the Netherlands with a Chinese passport?">Steps for the Netherlands</button>
-      <button type="button" class="linklike" data-q="Do I need a visa for a short trip to Spain with a US passport?">Visa for Spain?</button>
-      <button type="button" class="linklike" data-q="Can I work while studying in Sweden?">Work in Sweden?</button>
-      <button type="button" class="linklike" data-q="Which country needs the least money to study with an Indian passport?">Cheapest country</button>
-      <button type="button" class="linklike" data-q="What changed recently?">What changed?</button>
-    </div>
+        <button type="button" class="btn light small-btn" id="as-clear">New chat</button>
+      </header>
+      <div class="ai-log" id="as-log" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"></div>
+      <div class="ai-chips" id="as-chips" aria-label="Suggested questions"></div>
+      <form class="ai-composer" id="as-form" onsubmit="return false">
+        <label for="as-input" class="sr-only">Your question</label>
+        <textarea id="as-input" rows="1" maxlength="600" placeholder="Ask a question, for example: How much money do I need?"></textarea>
+        <button type="button" class="btn light small-btn" id="as-stop" hidden>Stop</button>
+        <button type="submit" class="send" id="as-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <p class="ai-foot small muted" id="as-mode"></p>
+    </section>
+
+    <section class="card ai-plan" id="as-plan" aria-labelledby="as-plan-h">
+      <h2 id="as-plan-h">Your plan</h2>
+      <div id="as-plan-body"></div>
+    </section>
+
+    <section class="card ai-topics-card" aria-labelledby="as-topics-h">
+      <h2 id="as-topics-h">Popular questions</h2>
+      <ul class="ai-topics" id="as-topics"></ul>
+    </section>
   </div>
 </div>
 
@@ -744,7 +766,7 @@
     </div>
     <nav aria-label="Product">
       <h2>Product</h2>
-      <ul><li><a href="#tool">Check your route</a></li><li><a href="#checklist">My plan</a></li><li><a href="#assistant">Assistant</a></li><li><a href="#pricing">Pricing</a></li></ul>
+      <ul><li><a href="#tool">Check your route</a></li><li><a href="#checklist">My plan</a></li><li><a href="#assistant">AI Assistant</a></li><li><a href="#pricing">Pricing</a></li></ul>
     </nav>
     <nav aria-label="Explore">
       <h2>Explore</h2>

@@ -46,6 +46,6 @@
   }
 
   /* ---------- page titles ---------- */
-  var TITLES = { home: "ClearEntry: visa and entry planning for the EU", tool: "Check your route · ClearEntry", checklist: "My plan · ClearEntry", pricing: "Pricing · ClearEntry", assistant: "Assistant · ClearEntry", compare: "Compare countries · ClearEntry", destinations: "Destinations · ClearEntry", passports: "Passports · ClearEntry", guides: "Guides · ClearEntry", changes: "What changed · ClearEntry", sources: "Sources · ClearEntry" };
+  var TITLES = { home: "ClearEntry: visa and entry planning for the EU", tool: "Check your route · ClearEntry", checklist: "My plan · ClearEntry", pricing: "Pricing · ClearEntry", assistant: "AI Assistant · ClearEntry", compare: "Compare countries · ClearEntry", destinations: "Destinations · ClearEntry", passports: "Passports · ClearEntry", guides: "Guides · ClearEntry", changes: "What changed · ClearEntry", sources: "Sources · ClearEntry" };
   C.onView(function (v) { document.title = TITLES[v] || "ClearEntry"; setMenu(false); });
 })();

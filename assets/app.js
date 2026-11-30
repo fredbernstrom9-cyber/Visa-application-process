@@ -804,7 +804,27 @@
         return { date: c.date, where: c.where, what: c.what, sourceUrl: src ? src.url : "", sourcePublisher: src ? src.pub : "" };
       });
     },
-    onRoute: function (fn) { routeListeners.push(fn); }
+    onRoute: function (fn) { routeListeners.push(fn); },
+    /* Official pages for a destination, plus EU-wide pages and pages for documents from the passport country. */
+    pages: function (destCode, originCode) {
+      var out = [];
+      function add(ids, group) { (ids || []).forEach(function (id) { var x = D.SOURCES[id]; if (x) out.push({ title: x.title, publisher: x.pub, url: x.url, group: group }); }); }
+      add(D.MORE[destCode], "destination"); add(D.MORE_ORIGIN[originCode], "documents"); add(D.MORE_ORIGIN_DEFAULT, "documents"); add(D.MORE_EU, "eu");
+      return out;
+    },
+    /* Search every source by words in its title or publisher. */
+    searchSources: function (query, limit) {
+      var words = norm(query).split(" ").filter(function (w) { return w.length > 2; });
+      if (!words.length) return [];
+      var scored = [];
+      Object.keys(D.SOURCES).forEach(function (k) {
+        var x = D.SOURCES[k], hay = norm(x.title + " " + x.pub), n = 0;
+        words.forEach(function (w) { if (hay.indexOf(w) > -1) n++; });
+        if (n) scored.push({ n: n, s: x });
+      });
+      scored.sort(function (a, b) { return b.n - a.n; });
+      return scored.slice(0, limit || 8).map(function (z) { return { title: z.s.title, publisher: z.s.pub, url: z.s.url }; });
+    }
   };
 
   /* ---------- routing between views ---------- */

@@ -260,6 +260,7 @@
       '<div class="step-actions">' +
       '<button type="button" class="act' + (st.doing ? " has" : "") + '" data-act="doing" data-i="' + i + '" aria-pressed="' + st.doing + '"' + (st.done ? " disabled" : "") + ">" + (st.doing ? "In progress" : "Start") + "</button>" +
       tool("cal", "Add to calendar", false) + tool("date", m.d[i] ? "Your date" : "Set a date", !!m.d[i]) + tool("note", m.n[i] ? "Note" : "Add note", !!m.n[i]) +
+      '<button type="button" class="act act-ai" data-act="ask" data-i="' + i + '">Ask AI</button>' +
       "</div>" + stepTools(mod, st) + "</div></li>";
   }
 
@@ -554,6 +555,7 @@
         var first = $('.tool-panel:not([hidden]) textarea, .tool-panel:not([hidden]) input', li); if (first) first.focus();
       }
       else if (act === "date-reset") { delete mm.d[i2]; save(); refresh(); }
+      else if (act === "ask") { var stp = model(cur).steps[i2]; if (window.CE_ASK) window.CE_ASK("Explain step " + (i2 + 1) + ": " + stp.s.title); }
       else if (act === "ics") {
         var st = model(cur).steps[i2], ev = stepEvent(model(cur), st);
         if (ev) saveFile("clearentry-step-" + (i2 + 1) + ".ics", buildICS([ev], remindDays()), "text/calendar;charset=utf-8", "Calendar file created for step " + (i2 + 1) + ".", "If nothing downloads, use the Google Calendar or Outlook.com link.");
@@ -654,6 +656,35 @@
     });
     window.addEventListener("beforeprint", function () { if (document.body.classList.contains("printing-plan")) buildPrint(); });
   }
+
+  /* A plain-data view of the user's plan, for the AI Assistant. */
+  function stepInfo(mod, st) {
+    return {
+      n: st.i + 1, title: st.s.title, when: st.s.when, dates: st.w ? dateText(st.w) : null,
+      status: st.done ? "done" : st.late ? "overdue" : st.doing ? "in progress" : st.soon ? "due soon" : st.now ? "open now" : "upcoming",
+      daysLeft: st.left, note: mod.m.n[st.i] || null, detail: st.s.body
+    };
+  }
+  window.CE_PLAN = {
+    summary: function () {
+      if (!cur) return null;
+      var mod = model(cur), c = costs(mod), r = cur, ds = mod.m.ds;
+      var ready = 0, working = 0, missing = [];
+      r.docs.forEach(function (d, i) { var v = ds[i] || 0; if (v === 2) ready++; else { if (v === 1) working++; missing.push(d); } });
+      return {
+        route: r.o.name + " passport to " + r.name + ", " + purposeLabel(r).toLowerCase(),
+        startDate: mod.start ? isoDate(mod.start) : null,
+        daysToStart: mod.start ? daysBetween(mod.t, mod.start) : null,
+        progress: { done: mod.doneN, total: mod.steps.length },
+        next: mod.next ? stepInfo(mod, mod.next) : null,
+        nextDeadline: mod.deadline ? stepInfo(mod, mod.deadline) : null,
+        overdue: mod.steps.filter(function (x) { return x.late; }).map(function (x) { return stepInfo(mod, x); }),
+        steps: mod.steps.map(function (x) { return stepInfo(mod, x); }),
+        documents: { ready: ready, inProgress: working, total: r.docs.length, notReady: missing },
+        costs: { feesTotalEUR: Math.round(c.total * 100) / 100, paidEUR: Math.round(c.paid * 100) / 100, leftEUR: Math.round(c.left * 100) / 100 }
+      };
+    }
+  };
 
   C.onResult(renderPlan);
   bind();
