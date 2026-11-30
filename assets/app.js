@@ -58,6 +58,8 @@
       return { from: start, to: /^month/.test(u) ? addMonths(start, n) : addDays(start, /^working/.test(u) ? Math.ceil(n * 7 / 5) : n) };
     }
     if (/^(After arrival|First weeks)$/i.test(when)) return { from: start };
+    if (/^(Before you travel|Before enrolling|Before the course)$/i.test(when)) return { to: start };
+    if (/^At the border$/i.test(when)) return { from: start, to: start };
     return null;
   }
   function dueInfo(when, startStr) {
@@ -89,15 +91,15 @@
   function destObj(code) { return D.DEST[code] || BASIC[code]; }
 
   /* ---------- citations: numbered in order of first use within one result ---------- */
-  var refs = [], refNum = {}, refPrefix = "ref-";
+  var refs = [], refNum = {};
   function resetRefs() { refs = []; refNum = {}; }
-  function cite(ids) {
+  function cite(ids, prefix) {
     ids = uniq([].concat(ids || [])).filter(function (k) { return D.SOURCES[k]; });
     if (!ids.length) return "";
     return ' <sup class="cites">[' + ids.map(function (k) {
       if (!refNum[k]) { refs.push(k); refNum[k] = refs.length; }
       var s = D.SOURCES[k];
-      return '<a href="#' + refPrefix + refNum[k] + '" title="' + esc(s.pub + ": " + s.title) + '">' + refNum[k] + "</a>";
+      return '<a href="#' + (prefix || "ref-") + refNum[k] + '" title="' + esc(s.pub + ": " + s.title) + '">' + refNum[k] + "</a>";
     }).join(", ") + "]</sup>";
   }
 
@@ -463,7 +465,7 @@
 
     currentResult = r;
     renderStepPreview(r);
-    renderChecklist(r);
+    resultListeners.forEach(function (fn) { try { fn(r); } catch (e) { if (window.console) console.error(e); } });
 
     // money
     var m = $("#r-money");
@@ -494,6 +496,16 @@
     $("#r-links").innerHTML = r.links.map(function (l) { return "<li>" + link(l.label, l.url) + "</li>"; }).join("");
 
     renderResultSources(r);
+  }
+
+  /* Free preview on the checker: the first three steps. The full dated plan is on the plan page. */
+  function renderStepPreview(r) {
+    var n = r.steps.length, shown = r.steps.slice(0, 3);
+    $("#r-steps-preview").innerHTML = shown.map(function (s) {
+      return "<li><b>" + esc(s.title) + "</b> <span class=\"muted\">" + esc(s.when) + "</span>" + cite(s.src) + "</li>";
+    }).join("");
+    var more = n - shown.length;
+    $("#r-steps-more").textContent = more > 0 ? more + " more " + (more === 1 ? "step" : "steps") + " in your plan, with dates, documents, costs and reminders." : "Your plan adds dates, documents, costs and reminders.";
   }
 
   function linkItems(list) {
@@ -537,260 +549,6 @@
       return '<li id="cl-ref-' + (i + 1) + '"><span class="n">[' + (i + 1) + "]</span><span>" + apa(s) + link(s.url, s.url) +
         ' <span class="t ' + s.type + '">' + (s.type === "official" ? "Official" : "Secondary") + "</span></span></li>";
     }).join("");
-  }
-
-  /* ---------- the checklist page ----------
-   * Tickable steps, dates counted from the start date or set by the user, notes, calendar links and a .ics file. */
-  function routeKey(r) { return r.o.code + "-" + r.code + "-" + r.purpose; }
-  function stepKey(r) { return routeKey(r) + "-steps"; }
-  function metaFor(r) {
-    var k = routeKey(r), m = meta[k] || (meta[k] = {});
-    m.d = m.d || {}; m.n = m.n || {};
-    return m;
-  }
-  function today0() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
-  function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
-  function pad2(n) { return (n < 10 ? "0" : "") + n; }
-  function ymd(d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
-  function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
-  function inDays(n) { return n === 0 ? "today" : n > 0 ? "in " + n + (n === 1 ? " day" : " days") : Math.abs(n) + (n === -1 ? " day" : " days") + " ago"; }
-
-  /* The date window for step i: the user's own date, else counted from the start date, else null. */
-  function stepWindow(r, i) {
-    var m = metaFor(r), custom = parseISO(m.d[i]);
-    if (custom) return { from: custom, to: custom, custom: true };
-    var start = parseISO(starts[r.purpose] || "");
-    var w = start ? dueWindow(r.steps[i].when, start) : null;
-    return w ? { from: w.from || null, to: w.to || null } : null;
-  }
-  function windowText(w) {
-    if (w.custom) return "your date " + dmy(w.from);
-    if (w.from && w.to) return dmyRange(w.from, w.to);
-    return w.to ? "by " + dmy(w.to) : "from " + dmy(w.from);
-  }
-  function stepEvent(r, i) {
-    var w = stepWindow(r, i);
-    if (!w) return null;
-    var s = r.steps[i], m = metaFor(r);
-    var from = w.from || w.to, to = w.to || w.from;
-    var desc = s.body + "\n\n" + (w.custom ? "Your date: " + dmy(from) + "." : "Do this " + windowText(w) + ".");
-    if (m.n[i]) desc += "\n\nMy note: " + m.n[i];
-    var urls = uniq([].concat(s.src || [])).filter(function (k) { return D.SOURCES[k]; }).slice(0, 2).map(function (k) { return D.SOURCES[k].url; });
-    if (urls.length) desc += "\n\nOfficial sources:\n" + urls.join("\n");
-    desc += "\n\nFrom your ClearEntry checklist: " + r.o.name + " passport to " + r.name + ".";
-    return { uid: routeKey(r) + "-" + i + "@clearentry", title: r.name + ": " + s.title, desc: desc, from: from, to: to };
-  }
-  function googleUrl(e) {
-    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) + "&dates=" + ymd(e.from) + "/" + ymd(addDays(e.to, 1)) + "&details=" + encodeURIComponent(e.desc);
-  }
-  function outlookUrl(e) {
-    return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject=" + encodeURIComponent(e.title) + "&startdt=" + isoDate(e.from) + "&enddt=" + isoDate(addDays(e.to, 1)) + "&body=" + encodeURIComponent(e.desc);
-  }
-  function icsEscape(t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
-  function icsFold(line) {
-    var out = [], i = 0;
-    while (line.length - i > 60) { out.push(line.slice(i, i + 60)); i += 60; }
-    out.push(line.slice(i));
-    return out.join("\r\n ");
-  }
-  function buildICS(events, remindDays) {
-    var n = new Date();
-    var stamp = n.getUTCFullYear() + pad2(n.getUTCMonth() + 1) + pad2(n.getUTCDate()) + "T" + pad2(n.getUTCHours()) + pad2(n.getUTCMinutes()) + pad2(n.getUTCSeconds()) + "Z";
-    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ClearEntry//Checklist//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-    events.forEach(function (e) {
-      L.push("BEGIN:VEVENT", "UID:" + e.uid, "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + ymd(e.from), "DTEND;VALUE=DATE:" + ymd(addDays(e.to, 1)),
-        "SUMMARY:" + icsEscape(e.title), "DESCRIPTION:" + icsEscape(e.desc));
-      if (remindDays > 0) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape(e.title), "TRIGGER:-P" + remindDays + "D", "END:VALARM");
-      L.push("END:VEVENT");
-    });
-    L.push("END:VCALENDAR");
-    return L.map(icsFold).join("\r\n") + "\r\n";
-  }
-  function downloadText(name, text, type) {
-    var url = URL.createObjectURL(new Blob([text], { type: type }));
-    var a = document.createElement("a");
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-  }
-  function remindDays() { return prefs.remind == null ? 7 : +prefs.remind; }
-  function say(text) { $("#cl-msg").textContent = text; }
-  function copyText(text, okMsg) {
-    function fallback() { var ta = $("#cl-copy-fallback"); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); say("Select the text below and copy it."); }
-    try { navigator.clipboard.writeText(text).then(function () { say(okMsg); }, fallback); } catch (e) { fallback(); }
-  }
-
-  function renderStepPreview(r) {
-    $("#r-steps-preview").innerHTML = r.steps.map(function (s) {
-      return "<li><b>" + esc(s.title) + "</b> <span class=\"muted\">" + esc(s.when) + "</span>" + cite(s.src) + "</li>";
-    }).join("");
-  }
-
-  function renderChecklist(r) {
-    var key = stepKey(r), done = checks[key] || [], m = metaFor(r);
-    var startStr = starts[r.purpose] || "", study = r.purpose === "study";
-    var start = parseISO(startStr);
-    $("#cl-route").textContent = r.o.name + " passport to " + r.name + " · " + (study ? "Study, over 90 days" : "Short stay, up to 90 days");
-    $("#start-label").textContent = study ? "Course start date" : "Date you travel";
-    $("#start-date").value = startStr;
-    $("#start-help").textContent = !start ? "Optional. Adds dates to the steps." : start < today0() ? "This date has passed. Pick a new one." : "Dates are estimates counted from this date.";
-    $("#cl-remind").value = String(remindDays());
-    $("#cl-steps").setAttribute("data-filter", ($('input[name="clfilter"]:checked') || { value: "all" }).value);
-
-    refPrefix = "cl-ref-";
-    $("#cl-steps").innerHTML = r.steps.map(function (s, i) {
-      var w = stepWindow(r, i), ev = stepEvent(r, i);
-      var late = !!(w && w.to && w.to < today0());
-      var cal = ev
-        ? '<a href="' + esc(googleUrl(ev)) + '" target="_blank" rel="noopener">Google Calendar</a> <a href="' + esc(outlookUrl(ev)) + '" target="_blank" rel="noopener">Outlook.com</a> <button type="button" class="linklike" data-ics="' + i + '">Download .ics</button>'
-        : '<span class="small muted">Add a start date or your own date to schedule this step.</span>';
-      return '<li data-late="' + (late ? "1" : "") + '"><span class="when"><span class="flag" hidden>Do this next.</span>' + esc(s.when) + (w ? " · " + esc(windowText(w)) : "") +
-        ' <span class="late" hidden>The date has passed. Do this as soon as you can.</span></span>' +
-        '<h4><label for="step-' + i + '"><input type="checkbox" id="step-' + i + '" data-s="' + i + '"' + (done.indexOf(i) > -1 ? " checked" : "") + "><span>" + esc(s.title) + "</span></label></h4>" +
-        "<p>" + esc(s.body) + cite(s.src) + "</p>" +
-        '<div class="step-tools"><label class="mini" for="sd-' + i + '">Your date <input type="date" id="sd-' + i + '" data-sd="' + i + '" value="' + esc(m.d[i] || "") + '"></label>' +
-        '<details class="cal"><summary>Add to calendar</summary><div class="cal-links">' + cal + "</div></details>" +
-        '<details class="note"' + (m.n[i] ? " open" : "") + '><summary>Note</summary><textarea id="note-' + i + '" data-n="' + i + '" rows="2" maxlength="500" aria-label="Note for step ' + (i + 1) + '">' + esc(m.n[i] || "") + "</textarea></details></div></li>";
-    }).join("");
-
-    var ddone = checks[key + "-docs"] || [];
-    $("#cl-docs-cite").innerHTML = cite(r.docsSrc);
-    $("#cl-docs").innerHTML = r.docs.map(function (label, i) {
-      return '<li><label for="doc-' + i + '"><input type="checkbox" id="doc-' + i + '" data-i="' + i + '"' + (ddone.indexOf(i) > -1 ? " checked" : "") + "><span>" + esc(label) + "</span></label></li>";
-    }).join("");
-    refPrefix = "ref-";
-    updateDocs(r.docs.length, ddone.length);
-
-    $all("#cl-steps input[data-s]").forEach(function (cb) {
-      cb.addEventListener("change", function () {
-        var i = +cb.getAttribute("data-s"), list = checks[key] || [];
-        if (cb.checked) { if (list.indexOf(i) < 0) list.push(i); } else { list = list.filter(function (x) { return x !== i; }); }
-        checks[key] = list; persist(); markSteps(r);
-      });
-    });
-    $all("#cl-steps input[data-sd]").forEach(function (inp) {
-      inp.addEventListener("change", function () {
-        var i = inp.getAttribute("data-sd");
-        if (inp.value && parseISO(inp.value)) m.d[i] = inp.value; else delete m.d[i];
-        persist(); renderChecklist(r);
-      });
-    });
-    $all("#cl-steps textarea[data-n]").forEach(function (ta) {
-      ta.addEventListener("input", function () {
-        var i = ta.getAttribute("data-n");
-        if (ta.value.trim()) m.n[i] = ta.value; else delete m.n[i];
-        persist();
-      });
-    });
-    $all("#cl-steps button[data-ics]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var i = +b.getAttribute("data-ics"), e = stepEvent(r, i);
-        if (!e) return;
-        downloadText("clearentry-step-" + (i + 1) + ".ics", buildICS([e], remindDays()), "text/calendar;charset=utf-8");
-        say("Calendar file created for step " + (i + 1) + ". If nothing downloads, use the Google Calendar or Outlook.com link.");
-      });
-    });
-    $all("#cl-docs input").forEach(function (cb) {
-      cb.addEventListener("change", function () {
-        var i = +cb.getAttribute("data-i"), list = checks[key + "-docs"] || [];
-        if (cb.checked) { if (list.indexOf(i) < 0) list.push(i); } else { list = list.filter(function (x) { return x !== i; }); }
-        checks[key + "-docs"] = list; persist(); updateDocs(r.docs.length, list.length);
-      });
-    });
-    markSteps(r);
-  }
-
-  function updateDocs(total, n) {
-    $("#cl-docs-progress").style.width = (total ? Math.round(n / total * 100) : 0) + "%";
-    $("#cl-docs-label").textContent = n + " of " + total + " ready";
-  }
-
-  /* Marks done steps, the next step, late steps, progress and the summary lines. */
-  function markSteps(r) {
-    var items = $all("#cl-steps > li"), n = 0, nextSet = false, t = today0();
-    var next = null, overdue = null;
-    items.forEach(function (li, i) {
-      var on = $("input[data-s]", li).checked;
-      if (on) n++;
-      li.classList.toggle("done", on);
-      var isNext = !on && !nextSet;
-      if (isNext) nextSet = true;
-      li.classList.toggle("next", isNext);
-      $(".flag", li).hidden = !isNext;
-      $(".late", li).hidden = !(li.getAttribute("data-late") && !on);
-      var w = stepWindow(r, i);
-      if (!on && w && w.to) {
-        if (w.to >= t) { if (!next || w.to < next.w.to) next = { w: w, i: i }; }
-        else if (!overdue || w.to < overdue.w.to) overdue = { w: w, i: i };
-      }
-    });
-    $("#s-progress").style.width = (items.length ? Math.round(n / items.length * 100) : 0) + "%";
-    $("#s-progress-label").textContent = n === items.length && items.length ? "All " + n + " steps done" : n + " of " + items.length + " steps done";
-    var lines = [], start = parseISO(starts[r.purpose] || "");
-    if (start) lines.push((r.purpose === "study" ? "Your course starts " : "You travel ") + dmy(start) + ", " + inDays(daysBetween(t, start)) + ".");
-    if (overdue) lines.push("Overdue: " + r.steps[overdue.i].title + " (was due " + dmy(overdue.w.to) + ").");
-    if (next) lines.push("Next deadline: " + r.steps[next.i].title + ", by " + dmy(next.w.to) + " (" + inDays(daysBetween(t, next.w.to)) + ").");
-    if (!start && !Object.keys(metaFor(r).d).length) lines.push("Add a start date to get dates, deadlines and calendar links.");
-    $("#cl-summary").innerHTML = lines.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
-    $("#cl-summary").hidden = !lines.length;
-  }
-
-  function checklistText(r) {
-    var key = stepKey(r), doneSteps = checks[key] || [], doneDocs = checks[key + "-docs"] || [], m = metaFor(r);
-    var startStr = starts[r.purpose] || "";
-    var lines = ["ClearEntry checklist: " + r.o.name + " passport to " + r.name + " (" + (r.purpose === "study" ? "study, over 90 days" : "short stay") + ")", "Rules checked " + fmtDate(D.VERIFIED), "",
-      "Steps" + (startStr ? " (start date " + dmy(parseISO(startStr)) + ")" : "") + ":"];
-    r.steps.forEach(function (s, i) {
-      var w = stepWindow(r, i);
-      lines.push("[" + (doneSteps.indexOf(i) > -1 ? "x" : " ") + "] " + (i + 1) + ". " + s.title + " (" + s.when + (w ? ", " + windowText(w) : "") + ")");
-      if (m.n[i]) lines.push("    Note: " + m.n[i]);
-    });
-    lines.push("", "Documents:");
-    r.docs.forEach(function (d, i) { lines.push("[" + (doneDocs.indexOf(i) > -1 ? "x" : " ") + "] " + d); });
-    lines.push("", "Where to apply:");
-    embassyLinks(r).items.forEach(function (l) { lines.push("- " + l.label + ": " + l.url); });
-    lines.push("", "Sources:");
-    refs.forEach(function (k, i) { var s = D.SOURCES[k]; lines.push("[" + (i + 1) + "] " + s.pub + " (" + s.date + "). " + s.title + ". " + s.url); });
-    return lines.join("\n");
-  }
-  function allEvents(r) {
-    var done = checks[stepKey(r)] || [], out = [];
-    r.steps.forEach(function (s, i) { if (done.indexOf(i) < 0) { var e = stepEvent(r, i); if (e) out.push(e); } });
-    return out;
-  }
-  function bindChecklistTools() {
-    $("#start-date").addEventListener("change", function () {
-      starts[state.purpose] = this.value && parseISO(this.value) ? this.value : "";
-      persist();
-      if (currentResult) renderChecklist(currentResult);
-    });
-    $("#cl-remind").addEventListener("change", function () { prefs.remind = +this.value; persist(); });
-    $all('input[name="clfilter"]').forEach(function (f) {
-      f.addEventListener("change", function () { $("#cl-steps").setAttribute("data-filter", f.value); });
-    });
-    $("#cl-ics-all").addEventListener("click", function () {
-      var ev = allEvents(currentResult);
-      if (!ev.length) { say("No dated steps yet. Add a start date or your own dates."); return; }
-      downloadText("clearentry-" + routeKey(currentResult).toLowerCase() + ".ics", buildICS(ev, remindDays()), "text/calendar;charset=utf-8");
-      say("Calendar file created with " + ev.length + (ev.length === 1 ? " step" : " steps") + ". If nothing downloads, use Copy calendar text and save it as a .ics file.");
-    });
-    $("#cl-ics-copy").addEventListener("click", function () {
-      var ev = allEvents(currentResult);
-      if (!ev.length) { say("No dated steps yet. Add a start date or your own dates."); return; }
-      copyText(buildICS(ev, remindDays()), "Calendar text copied. Paste it into a file ending in .ics.");
-    });
-    $("#cl-copy").addEventListener("click", function () { copyText(checklistText(currentResult), "Checklist copied."); });
-    var clearTimer = null;
-    $("#cl-clear").addEventListener("click", function () {
-      var b = this;
-      if (!b.getAttribute("data-armed")) {
-        b.setAttribute("data-armed", "1"); b.textContent = "Click again to clear";
-        clearTimer = setTimeout(function () { b.removeAttribute("data-armed"); b.textContent = "Clear ticks"; }, 3000);
-        return;
-      }
-      clearTimeout(clearTimer); b.removeAttribute("data-armed"); b.textContent = "Clear ticks";
-      var k = stepKey(currentResult);
-      delete checks[k]; delete checks[k + "-docs"]; persist(); renderChecklist(currentResult); say("Ticks cleared.");
-    });
   }
 
   /* ---------- compare ---------- */
@@ -916,6 +674,8 @@
     $all("[data-count-emb]").forEach(function (el) { el.textContent = embCount; });
     $all("[data-count-src]").forEach(function (el) { el.textContent = items.length; });
     $all("[data-count-origins]").forEach(function (el) { el.textContent = D.ORIGINS.length; });
+    $all("[data-count-dest]").forEach(function (el) { el.textContent = FULL_ORDER.length + D.BASIC.length; });
+    $all("[data-count-official]").forEach(function (el) { el.textContent = off; });
 
     $("#ref-filter").addEventListener("input", function () {
       var q = this.value.trim().toLowerCase(), shown = 0;
@@ -994,7 +754,7 @@
       return { destination: x.name, entryRoute: x.entry, fundsPerMonthEUR: x.cta ? 0 : Math.round(x.funds), officialFeesEUR: x.cta ? 0 : Math.round(x.fees), moreFeesApply: !!x.feesOpen, workWhileStudying: x.work, afterGraduating: x.post };
     }) };
   }
-  var routeListeners = [];
+  var routeListeners = [], resultListeners = [], viewListeners = [];
   window.CE_APP = {
     verified: D.VERIFIED,
     state: function () { return { origin: state.origin, dest: state.dest, purpose: state.purpose }; },
@@ -1018,12 +778,12 @@
   };
 
   /* ---------- routing between views ---------- */
-  var VIEWS = ["tool", "checklist", "assistant", "compare", "destinations", "passports", "guides", "changes", "sources"];
+  var VIEWS = ["home", "tool", "checklist", "pricing", "assistant", "compare", "destinations", "passports", "guides", "changes", "sources"];
   function route() {
-    var id = (location.hash || "#tool").slice(1);
+    var id = (location.hash || "#home").slice(1);
     var el = id ? document.getElementById(id) : null;
     var viewEl = el ? (el.hasAttribute("data-view") ? el : el.closest("[data-view]")) : null;
-    var view = viewEl ? viewEl.id : "tool";
+    var view = viewEl ? viewEl.id : "home";
     VIEWS.forEach(function (v) { document.getElementById(v).hidden = v !== view; });
     var links = $all(".nav a");
     var targets = links.map(function (a) { return a.getAttribute("href").slice(1); });
@@ -1033,6 +793,7 @@
       else a.removeAttribute("aria-current");
     });
     if (view === "compare") renderCompare();
+    viewListeners.forEach(function (fn) { try { fn(view); } catch (e) { if (window.console) console.error(e); } });
     if (el && el !== viewEl) el.scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
   }
@@ -1082,20 +843,38 @@
     if (location.hash === "#result") route();
   });
 
-  /* ---------- boot ---------- */
-  buildSelectors();
-  bindChecklistTools();
-  renderChanges();
-  renderRefs();
-  renderDestinations();
-  renderPassports();
-  fillSourceLinks();
-  renderAll();
-  route();
-  window.addEventListener("hashchange", route);
-  var rt;
-  window.addEventListener("resize", function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () { if (!$("#compare").hidden) renderCompare(); }, 150);
-  });
+  /* ---------- shared core for the other scripts (plan, home, assistant) ---------- */
+  var core = {
+    D: D, $: $, $all: $all, esc: esc, eur: eur, fmtDate: fmtDate, link: link, apa: apa, cite: cite,
+    dmy: dmy, dmyRange: dmyRange, parseISO: parseISO, addDays: addDays, addMonths: addMonths, dueWindow: dueWindow,
+    store: { checks: checks, starts: starts, meta: meta, prefs: prefs }, persist: persist,
+    state: state, go: go, uniq: uniq,
+    routeKey: function (r) { return r.o.code + "-" + r.code + "-" + r.purpose; },
+    current: function () { return currentResult; },
+    refs: function () { return refs.slice(); },
+    embassyLinks: embassyLinks,
+    originName: function (c) { return ORIGIN[c] ? ORIGIN[c].name : c; },
+    destName: function (c) { return destObj(c) ? destObj(c).name : c; },
+    rerender: function () { renderAll(); },
+    onView: function (fn) { viewListeners.push(fn); },
+    /* Called with each new result. Fires at once when a result already exists. */
+    onResult: function (fn) { resultListeners.push(fn); if (currentResult) fn(currentResult); },
+    boot: function () {
+      buildSelectors();
+      renderChanges();
+      renderRefs();
+      renderDestinations();
+      renderPassports();
+      fillSourceLinks();
+      renderAll();
+      route();
+      window.addEventListener("hashchange", route);
+      var rt;
+      window.addEventListener("resize", function () {
+        clearTimeout(rt);
+        rt = setTimeout(function () { if (!$("#compare").hidden) renderCompare(); }, 150);
+      });
+    }
+  };
+  window.CE_CORE = core;
 })();

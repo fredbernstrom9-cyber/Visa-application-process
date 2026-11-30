@@ -59,10 +59,16 @@ Note: the website no longer contains this statement or the prompts. They are kep
 Make the checklist like a different page on the website but other then that i like it and make the checklist more advanced like "add to calnder" festure and more
 ```
 
-**Prompt 7 (current version)**
+**Prompt 7**
 
 ```
 remove embassies page and add way more sources also is it possible to add a chatbot to the webiste, like as an ai assistant
+```
+
+**Prompt 8 (current version)**
+
+```
+Great but the website needs some more tweaking, like i need to look like an actual product/service that sells for 29 euros make it really good and professional the checklist has to been extremely good
 ```
 
 ## AI inside the website

@@ -1,20 +1,22 @@
 # ClearEntry: EU study & travel entry checker
 
-Business Organisation group project. Pick a **passport**, an **EU destination** and a **purpose** (study > 90 days or short stay ≤ 90 days) to get a step-by-step checklist with the documents, official fees, work rights and deadlines. Every fact carries a numbered citation, and each result ends with its own source list plus the embassy pages for that passport and destination.
+Business Organisation group project. Pick a **passport**, an **EU destination** and a **purpose** (study > 90 days or short stay ≤ 90 days) to get a free answer and a dated step-by-step plan with the documents, official fees, work rights and deadlines (priced in the prototype at €29 per route). Every fact carries a numbered citation, and each result ends with its own source list plus the embassy pages for that passport and destination.
 
 The site is a set of pages, switched by the address hash:
 
 | Page | What it contains |
 |---|---|
-| **Checker** (`#tool`) | Pick a passport, destination and purpose. The result has the answer, a preview of the steps, money, key rules, and a **Sources** section with the embassy pages, your own government, every cited source and more official pages for the destination |
-| **Checklist** (`#checklist`) | The step-by-step checklist for the chosen route, with its own passport, destination and purpose controls. Tick steps and documents; add a start date to get a date window for each step with a set timing; set your own date and a note per step; add a step or all steps to a calendar (Google Calendar, Outlook.com or an .ics file with reminders); filter to do / done; see days to the start and the next deadline; copy the checklist as text |
+| **Home** (`#home`) | The product page: promise, route picker, an example plan built from the real rulebook, how it works, what is in the plan, price, questions |
+| **Check your route** (`#tool`) | Pick a passport, destination and purpose. The free result has the answer, the first three steps, money, key rules, and a **Sources** section with the embassy pages, your own government, every cited source and more official pages for the destination |
+| **My plan** (`#checklist`) | The paid product. A dashboard (progress ring, days to the start, next deadline, fees left), an "up next" card, and four phases of dated step cards with status (to do, in progress, done, overdue, due soon, open now), your own dates, notes and calendar links. Tabs for **Documents** (to do / in progress / ready, with notes), **Costs** (official fees, funds to show, your own costs, paid ticks, totals), **Calendar** (month view and agenda) and **Share and save** (.ics with reminders, print or save as PDF, printable file, copy as text, backup and restore, reset). Several plans can be kept at once |
+| **Pricing** (`#pricing`) | One plan at €29 per route (passport, destination and purpose), free check versus plan, questions. The prototype takes no payment and leaves the plan open |
 | **Assistant** (`#assistant`) | Ask questions in plain words. Inside claude.ai it uses Claude with page tools that read the rulebook and cite official pages (the `sample` capability). Everywhere else it answers from the same rulebook with simple keyword matching and says so |
 | **Compare** (`#compare`) | Study options in all eight full-guide countries for the chosen passport, with a funds chart |
-| **Destinations** (`#destinations`) | All 27 EU countries; select one to open its checklist |
+| **Destinations** (`#destinations`) | All 27 EU countries; select one to open its plan |
 | **Passports** (`#passports`) | All 43 passports by region; select one to open the checker |
 | **Guides** (`#guides`) | Short explainers: 90/180 rule, type C and D visas, EES, ETIAS, proof of funds, scams |
-| **What changed** (`#changes`) | Dated log of 19 rule changes (May 2025 to Aug 2026) |
-| **Sources** (`#sources`) | How the rules were checked, corrections, the full APA 7 reference list, disclaimer |
+| **What changed** (`#changes`) | Dated log of 21 rule changes (May 2025 to Nov 2026) |
+| **Sources** (`#sources`) | How the rules were checked, corrections, the full APA 7 reference list with search, disclaimer |
 
 ## Coverage
 
@@ -30,7 +32,8 @@ The site is a set of pages, switched by the address hash:
 - **No tuition estimates.** Tuition is set by each institution, so the checker shows only official government fees.
 - **Rules checked:** first on 24 September 2026, with the key figures (funds, ETIAS and EES status, the EU visa-exempt list, exchange rates) checked again on 30 November 2026. Key figures carry a confidence label: *Official source*, *2+ sources* or *Verify*.
 - **Exchange rates:** Polish zloty and Swedish krona amounts use the ECB reference rates of 27 November 2026 (`FX` in `assets/data.js`).
-- **Design:** plain white page, system fonts and a single blue, with no dark mode, web fonts or decorative effects.
+- **Design:** a white product design with system fonts, one brand blue, soft cards and a single dark call-to-action band. No dark mode and no web fonts.
+- **Pricing is a design choice for the business plan.** The €29 price, the "per route" scope and the "updates until your start date" promise are assumptions the group must confirm. No payment is taken and no card details are collected anywhere on the site.
 
 ## Run it
 
@@ -65,11 +68,13 @@ Embassy pages are in [`assets/embassies.js`](assets/embassies.js), keyed by pass
 
 ```
 index.html                 all pages
-assets/style.css           plain white stylesheet: colours, layout, components
+assets/style.css           the stylesheet: tokens, layout, components, plan app, print rules
 assets/data.js             the rulebook: passports, destinations, change log, sources
 assets/embassies.js        embassy and consulate pages per passport and destination (shown in each result)
 assets/assistant.js        the Assistant page: AI mode (claude.ai) and keyword fallback
-assets/app.js              checker logic, citations, comparison chart, routing
+assets/app.js              checker logic, citations, comparison chart, routing, shared API for the other scripts (CE_CORE)
+assets/plan.js             the plan page: timeline, statuses, documents, costs, calendar, export, backup
+assets/site.js             home page example plan, mobile menu, page titles
 docs/PESTEL.md             completed and revised PESTEL for the report (not shown on the site)
 docs/AI_USE_STATEMENT.md   AI disclosure for the report (not shown on the website)
 ```

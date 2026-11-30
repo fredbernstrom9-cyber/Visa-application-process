@@ -5,38 +5,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClearEntry</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Choose your passport and where you are going to get a step-by-step checklist of visa steps, documents, fees and dates, each with an official source.">
-<link rel="icon" href="data:,">
+<meta name="description" content="Choose your passport and where you are going. Get a dated, step-by-step visa plan with documents, fees, reminders and official sources.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3d91'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
-  <div class="wrap">
-    <a class="brand" href="#tool" aria-label="ClearEntry home"><span class="brand-name">ClearEntry</span></a>
-    <nav class="nav" aria-label="Main">
-      <a href="#tool">Checker</a>
-      <a href="#checklist">Checklist</a>
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="ClearEntry home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">ClearEntry</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#tool">Check your route</a>
+      <a href="#checklist">My plan</a>
       <a href="#assistant">Assistant</a>
-      <a href="#compare">Compare</a>
       <a href="#destinations">Destinations</a>
-      <a href="#passports">Passports</a>
+      <a href="#compare">Compare</a>
       <a href="#guides">Guides</a>
-      <a href="#changes">What changed</a>
-      <a href="#sources">Sources</a>
+      <a href="#pricing">Pricing</a>
     </nav>
+    <a class="btn small-btn cta-head" href="#pricing">Get your plan · €29</a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 
-<main>
+<main id="main">
+
+<!-- ============ PAGE: HOME ============ -->
+<div id="home" data-view>
+  <section class="hero-home">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Visa and entry planning for the EU</p>
+        <h1>Know exactly what to do, and by when.</h1>
+        <p class="lede">Choose your passport and where you are going. ClearEntry builds your step-by-step plan with dates, documents, fees and official sources.</p>
+        <form class="hero-form" id="hero-form" aria-label="Start your plan">
+          <div class="field">
+            <label for="origin0">Your passport</label>
+            <select id="origin0" data-bind="origin"></select>
+          </div>
+          <div class="field">
+            <label for="dest0">Where you are going</label>
+            <select id="dest0" data-bind="dest"></select>
+          </div>
+          <fieldset class="field">
+            <legend class="label">Purpose</legend>
+            <div class="pills">
+              <input type="radio" name="purpose0" id="h-study" value="study" data-bind="purpose"><label for="h-study">Study, over 90 days</label>
+              <input type="radio" name="purpose0" id="h-short" value="short" data-bind="purpose"><label for="h-short">Short stay, up to 90 days</label>
+            </div>
+          </fieldset>
+          <button type="submit" class="btn big">Check my route</button>
+        </form>
+        <ul class="trust-row" aria-label="What is covered">
+          <li><b data-count-dest>27</b> EU countries</li>
+          <li><b data-count-origins>43</b> passports</li>
+          <li><b data-count-official>350</b> official sources</li>
+        </ul>
+      </div>
+      <div class="hero-preview" id="hero-preview" aria-label="Example plan"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h">From passport to plan in three steps</h2>
+      <ol class="how">
+        <li><span class="how-n">1</span><h3>Choose your route</h3><p>Pick your passport, your destination and whether you study or visit.</p></li>
+        <li><span class="how-n">2</span><h3>See your answer</h3><p>Do you need a visa? Which funds, work rights and fees apply? Every fact has a source.</p></li>
+        <li><span class="how-n">3</span><h3>Follow your plan</h3><p>A dated timeline with documents, costs and reminders. Tick steps off as you go.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section soft" aria-labelledby="feat-h">
+    <div class="wrap">
+      <p class="eyebrow">What is in your plan</p>
+      <h2 id="feat-h">Everything between "I want to go" and "I have arrived"</h2>
+      <ul class="features">
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><h3>Dated timeline</h3><p>Steps counted back from your start date, with overdue and due-soon alerts.</p></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4M9 13h6M9 17h6"/></svg><h3>Document tracker</h3><p>Mark each document to do, in progress or ready. Add notes to any of them.</p></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.8 0-3.2 1.6-3.2 4s1.4 4 3.2 4c1.2 0 2.2-.4 2.8-1.2M7.5 11h5M7.5 13h5"/></svg><h3>Cost tracker</h3><p>Visa and permit fees, funds to show and your own costs in one total.</p></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><h3>Calendar and reminders</h3><p>A month view, plus Google Calendar, Outlook and .ics files with reminders.</p></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.2-2.8 7.6-7 9.5-4.2-1.9-7-5.3-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><h3>Official sources</h3><p>Every fact links to EU law, a ministry or an embassy. Rules checked <span data-verified>30 Nov 2026</span>.</p></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><h3>Print, save, back up</h3><p>Print or save a PDF, keep a backup file and copy your plan as text.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="home-price-h">
+    <div class="wrap price-teaser">
+      <div>
+        <p class="eyebrow">Pricing</p>
+        <h2 id="home-price-h">One route. One price. €29.</h2>
+        <p class="lede">Check your route for free. Get the full plan when you are ready to apply. No subscription.</p>
+        <p class="btn-row"><a class="btn big" href="#pricing">See what is included</a><a class="btn big light" href="#tool">Check my route first</a></p>
+      </div>
+      <div class="price-mini" aria-label="Price">
+        <p class="price"><span class="cur">€</span>29</p>
+        <p class="small muted">one-time, per route</p>
+        <ul class="ticks"><li>Full dated plan</li><li>Document and cost trackers</li><li>Calendar reminders</li><li>Print and backup</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft" aria-labelledby="faq-h">
+    <div class="wrap">
+      <p class="eyebrow">Questions</p>
+      <h2 id="faq-h">Good to know</h2>
+      <div class="faq">
+        <details><summary>Is ClearEntry an official or government service?</summary><p>No. ClearEntry is independent. We read official sources and link them next to every fact. You apply on the official website, at the embassy or at the visa centre.</p></details>
+        <details><summary>Do you apply for me?</summary><p>No. ClearEntry tells you what to do and when. It does not submit applications or pay fees for you.</p></details>
+        <details><summary>Which routes are covered?</summary><p><span data-count-origins>43</span> passports to all <span data-count-dest>27</span> EU countries, for study over 90 days and for short stays. Eight destinations have full guides. The others have basic guides.</p></details>
+        <details><summary>How current are the rules?</summary><p>Rules were last checked on <span data-verified>30 Nov 2026</span>. The <a href="#changes">What changed</a> page lists recent updates, each with a source.</p></details>
+        <details><summary>Where is my plan stored?</summary><p>In your own browser on this device. There is no account. Use Backup on the plan page to move it to another device.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="cta-h">
+    <div class="wrap">
+      <h2 id="cta-h">Start with your route. It takes a minute.</h2>
+      <p class="btn-row"><a class="btn big on-dark" href="#tool">Check my route</a><a class="btn big ghost" href="#assistant">Ask the assistant</a></p>
+    </div>
+  </section>
+</div>
 
 <!-- ============ PAGE: CHECKER ============ -->
-<div id="tool" data-view>
-  <div class="wrap">
-    <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">Visa and entry rules for the EU</h1>
-      <p class="lede">Pick your passport and where you are going. Get a checklist with documents, fees and dates.</p>
-
+<div id="tool" data-view hidden>
+  <section class="page-head">
+    <div class="wrap">
+      <ol class="flow" aria-label="Your progress"><li class="on">1. Your route</li><li class="on">2. Your answer</li><li><a href="#checklist">3. Your plan</a></li></ol>
+      <h1 id="hero-title">Check your route</h1>
       <form class="picker" id="picker" aria-label="Choose your trip" onsubmit="return false">
         <div class="field-row">
           <div class="field">
@@ -50,17 +154,17 @@
         </div>
         <fieldset class="field">
           <legend class="label">Purpose</legend>
-          <div class="seg">
-            <input type="radio" name="purpose" id="p-study" value="study" data-bind="purpose">
-            <label for="p-study">Study, over 90 days<small>Degree or long course</small></label>
-            <input type="radio" name="purpose" id="p-short" value="short" data-bind="purpose">
-            <label for="p-short">Short stay, up to 90 days<small>Travel or visit</small></label>
+          <div class="pills">
+            <input type="radio" name="purpose" id="p-study" value="study" data-bind="purpose"><label for="p-study">Study, over 90 days</label>
+            <input type="radio" name="purpose" id="p-short" value="short" data-bind="purpose"><label for="p-short">Short stay, up to 90 days</label>
           </div>
         </fieldset>
       </form>
       <p class="small muted">Rules checked <span data-verified>30 Nov 2026</span></p>
-    </section>
+    </div>
+  </section>
 
+  <div class="wrap">
     <section class="result" id="result" aria-live="polite" aria-labelledby="r-title">
       <article class="summary">
         <p class="meta"><span id="r-title"></span> · <span id="band-route"></span></p>
@@ -78,10 +182,14 @@
 
           <section class="panel" aria-labelledby="steps-h">
             <div class="panel-head">
-              <h3 id="steps-h">Steps</h3>
-              <a class="btn" href="#checklist">Open your checklist</a>
+              <h3 id="steps-h">Your first steps</h3>
+              <span class="badge">Free preview</span>
             </div>
-            <div class="panel-body"><ol class="mini-steps" id="r-steps-preview"></ol></div>
+            <div class="panel-body">
+              <ol class="mini-steps" id="r-steps-preview"></ol>
+              <p class="small muted" id="r-steps-more"></p>
+              <p class="btn-row"><a class="btn" href="#checklist">Open your plan</a><a class="btn light" href="#pricing">See pricing</a></p>
+            </div>
           </section>
 
           <div class="scam">
@@ -91,6 +199,15 @@
         </div>
 
         <aside class="stack aside-sticky" aria-label="Costs and links">
+          <section class="panel upsell" aria-labelledby="up-h">
+            <div class="panel-body">
+              <h3 id="up-h">Get the full plan</h3>
+              <p class="price-line"><b>€29</b> <span class="muted small">one-time, per route</span></p>
+              <ul class="ticks"><li>Dated timeline with alerts</li><li>Document and cost trackers</li><li>Calendar reminders</li><li>Print and backup</li></ul>
+              <a class="btn" href="#checklist">Open your plan</a>
+            </div>
+          </section>
+
           <section class="panel" id="r-money" aria-labelledby="money-h">
             <div class="panel-head"><h3 id="money-h">Money</h3></div>
             <div class="panel-body">
@@ -141,96 +258,279 @@
       </section>
       <p class="small muted">General information, not legal advice. Check the official link before you apply.</p>
     </section>
-
-    <nav class="more" aria-label="More pages">
-      <h2>More</h2>
-      <ul>
-        <li><a href="#checklist">Open your checklist</a></li>
-        <li><a href="#compare">Compare countries for your passport</a></li>
-        <li><a href="#destinations">Browse destinations</a></li>
-        <li><a href="#guides">Read the guides</a></li>
-      </ul>
-    </nav>
   </div>
 </div>
 
-<!-- ============ PAGE: CHECKLIST ============ -->
+<!-- ============ PAGE: PLAN (the checklist) ============ -->
 <div id="checklist" data-view hidden>
-  <div class="wrap page">
-    <h1>Your checklist</h1>
-    <form class="picker" id="picker3" aria-label="Choose your trip" onsubmit="return false">
-      <div class="field-row">
-        <div class="field">
-          <label for="origin3">Your passport</label>
-          <select id="origin3" data-bind="origin"></select>
+ <div id="pl-root">
+  <section class="page-head plan-head">
+    <div class="wrap">
+      <ol class="flow" aria-label="Your progress"><li class="on"><a href="#tool">1. Your route</a></li><li class="on"><a href="#tool">2. Your answer</a></li><li class="on">3. Your plan</li></ol>
+      <div class="plan-title">
+        <div>
+          <p class="eyebrow">Your plan</p>
+          <h1 id="pl-route">Your plan</h1>
+          <p class="muted" id="pl-purpose"></p>
         </div>
-        <div class="field">
-          <label for="dest3">Where you are going</label>
-          <select id="dest3" data-bind="dest"></select>
-        </div>
-      </div>
-      <fieldset class="field">
-        <legend class="label">Purpose</legend>
-        <div class="seg row">
-          <input type="radio" name="purpose3" id="q-study" value="study" data-bind="purpose">
-          <label for="q-study">Study, over 90 days</label>
-          <input type="radio" name="purpose3" id="q-short" value="short" data-bind="purpose">
-          <label for="q-short">Short stay, up to 90 days</label>
-        </div>
-      </fieldset>
-    </form>
-
-    <p class="meta" id="cl-route"></p>
-
-    <div class="startdate">
-      <label for="start-date" id="start-label">Course start date</label>
-      <input type="date" id="start-date">
-      <p class="small muted" id="start-help"></p>
-    </div>
-
-    <ul class="plain" id="cl-summary"></ul>
-
-    <div class="tools">
-      <fieldset class="filter">
-        <legend>Show</legend>
-        <input type="radio" name="clfilter" id="f-all" value="all" checked><label for="f-all">All</label>
-        <input type="radio" name="clfilter" id="f-todo" value="todo"><label for="f-todo">To do</label>
-        <input type="radio" name="clfilter" id="f-done" value="done"><label for="f-done">Done</label>
-      </fieldset>
-      <div class="field">
-        <label for="cl-remind">Calendar reminder</label>
-        <select id="cl-remind">
-          <option value="0">None</option>
-          <option value="1">1 day before</option>
-          <option value="3">3 days before</option>
-          <option value="7">1 week before</option>
-          <option value="14">2 weeks before</option>
-        </select>
+        <details class="route-pop" id="pl-change">
+          <summary class="btn light">Change route</summary>
+          <div class="route-form">
+            <form class="picker" id="picker3" aria-label="Choose your trip" onsubmit="return false">
+              <div class="field-row">
+                <div class="field">
+                  <label for="origin3">Your passport</label>
+                  <select id="origin3" data-bind="origin"></select>
+                </div>
+                <div class="field">
+                  <label for="dest3">Where you are going</label>
+                  <select id="dest3" data-bind="dest"></select>
+                </div>
+              </div>
+              <fieldset class="field">
+                <legend class="label">Purpose</legend>
+                <div class="pills">
+                  <input type="radio" name="purpose3" id="q-study" value="study" data-bind="purpose"><label for="q-study">Study, over 90 days</label>
+                  <input type="radio" name="purpose3" id="q-short" value="short" data-bind="purpose"><label for="q-short">Short stay, up to 90 days</label>
+                </div>
+              </fieldset>
+            </form>
+            <div id="pl-saved" hidden>
+              <h3>Your other plans</h3>
+              <ul class="plain-list" id="pl-saved-list"></ul>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
-    <div class="btn-row">
-      <button type="button" class="btn" id="cl-ics-all">Add all to calendar (.ics)</button>
-      <button type="button" class="btn light" id="cl-ics-copy">Copy calendar text</button>
-      <button type="button" class="btn light" id="cl-copy">Copy checklist</button>
-      <button type="button" class="btn light" id="cl-clear">Clear ticks</button>
+  </section>
+
+  <div class="wrap plan-body">
+    <p class="hint" id="pl-nodate" hidden><b>Add your start date</b> to turn "6–9 months before" into real dates, deadlines and calendar reminders.</p>
+
+    <div class="tiles">
+      <section class="tile tile-progress" aria-label="Progress">
+        <div id="t-progress"></div>
+        <div><p class="tile-k">Progress</p><p class="tile-sub" id="t-progress-sub"></p></div>
+      </section>
+      <section class="tile" aria-label="Start date">
+        <p class="tile-k" id="t-start-label">Course starts</p>
+        <p class="tile-v" id="t-start-value"></p>
+        <p class="tile-sub" id="t-start-sub"></p>
+        <div class="tile-input">
+          <label for="start-date" id="start-label">Course start date</label>
+          <input type="date" id="start-date">
+        </div>
+        <p class="small muted" id="start-help"></p>
+      </section>
+      <section class="tile" aria-label="Next deadline">
+        <p class="tile-k">Next deadline <span class="st st-late" id="t-late" hidden></span></p>
+        <p class="tile-v" id="t-next-title"></p>
+        <p class="tile-sub" id="t-next-sub"></p>
+      </section>
+      <section class="tile" aria-label="Fees">
+        <p class="tile-k">Fees left to pay</p>
+        <p class="tile-v" id="t-money-value"></p>
+        <p class="tile-sub" id="t-money-sub"></p>
+      </section>
     </div>
-    <p class="small muted" id="cl-msg" aria-live="polite"></p>
-    <textarea id="cl-copy-fallback" class="small" rows="6" hidden aria-label="Text to copy" style="width:100%;font-family:var(--f-mono)"></textarea>
 
-    <div class="progress" aria-hidden="true"><span id="s-progress"></span></div>
-    <p class="small muted" id="s-progress-label"></p>
-    <ol class="steps" id="cl-steps" data-filter="all"></ol>
+    <section id="pl-next" class="next-card" aria-live="polite"></section>
 
-    <h2 class="sub">Documents<span id="cl-docs-cite"></span></h2>
-    <p class="small muted" id="cl-docs-label"></p>
-    <div class="progress" aria-hidden="true"><span id="cl-docs-progress"></span></div>
-    <ul class="checklist" id="cl-docs"></ul>
+    <ol class="roadmap" id="pl-roadmap" aria-label="Phases of your plan"></ol>
 
-    <h2 class="sub">Sources</h2>
-    <ol class="refs numbered" id="cl-sources"></ol>
-    <h2 class="sub" id="cl-more-h">More official pages</h2>
-    <ul class="links" id="cl-more"></ul>
-    <p class="small muted">Saved in this browser only.</p>
+    <div class="tabs" id="pl-tabs" role="tablist" aria-label="Plan sections">
+      <button type="button" role="tab" id="tabbtn-plan" data-tab="plan" aria-controls="tab-plan" aria-selected="true">Plan <span class="tabn" id="tabn-plan"></span></button>
+      <button type="button" role="tab" id="tabbtn-docs" data-tab="docs" aria-controls="tab-docs" aria-selected="false" tabindex="-1">Documents <span class="tabn" id="tabn-docs"></span></button>
+      <button type="button" role="tab" id="tabbtn-costs" data-tab="costs" aria-controls="tab-costs" aria-selected="false" tabindex="-1">Costs <span class="tabn" id="tabn-costs"></span></button>
+      <button type="button" role="tab" id="tabbtn-calendar" data-tab="calendar" aria-controls="tab-calendar" aria-selected="false" tabindex="-1">Calendar</button>
+      <button type="button" role="tab" id="tabbtn-share" data-tab="share" aria-controls="tab-share" aria-selected="false" tabindex="-1">Share and save</button>
+    </div>
+
+    <!-- Plan -->
+    <section id="tab-plan" role="tabpanel" aria-labelledby="tabbtn-plan" class="tabpanel">
+      <div class="toolbar">
+        <div class="search"><label class="sr-only" for="pl-search">Search steps</label><input type="search" id="pl-search" placeholder="Search steps" autocomplete="off"></div>
+        <div class="filters" id="pl-filters" role="group" aria-label="Show steps">
+          <button type="button" data-f="all" aria-pressed="true">All <span class="n"></span></button>
+          <button type="button" data-f="todo" aria-pressed="false">To do <span class="n"></span></button>
+          <button type="button" data-f="doing" aria-pressed="false">In progress <span class="n"></span></button>
+          <button type="button" data-f="done" aria-pressed="false">Done <span class="n"></span></button>
+          <button type="button" data-f="late" aria-pressed="false">Overdue <span class="n"></span></button>
+        </div>
+      </div>
+      <div id="pl-list"></div>
+      <p class="small muted">Dates are estimates counted from your start date. Your own date always wins. Check the official page before you rely on a deadline.</p>
+    </section>
+
+    <!-- Documents -->
+    <section id="tab-docs" role="tabpanel" aria-labelledby="tabbtn-docs" class="tabpanel" hidden>
+      <div id="pl-docs-wrap">
+        <div class="tab-head"><h2>Documents <span id="cl-docs-cite"></span></h2><p class="muted" id="pl-docs-summary"></p></div>
+        <div class="progress" aria-hidden="true"><span id="pl-docs-bar"></span></div>
+        <ul class="docs" id="cl-docs"></ul>
+        <p class="small muted">Apostille, translation and certified copies depend on the country that issued the document. Check the requirement on the official page.</p>
+      </div>
+    </section>
+
+    <!-- Costs -->
+    <section id="tab-costs" role="tabpanel" aria-labelledby="tabbtn-costs" class="tabpanel" hidden>
+      <div class="tab-head"><h2>Costs</h2></div>
+      <div class="cost-sum">
+        <div><span class="k">Fees in total</span><b id="pl-cost-total">€0</b></div>
+        <div><span class="k">Paid</span><b id="pl-cost-paid">€0</b></div>
+        <div class="left"><span class="k">Left to pay</span><b id="pl-cost-left">€0</b></div>
+      </div>
+      <h3 id="pl-costs-fees-h">Official fees</h3>
+      <ul class="costs" id="pl-costs-fees"></ul>
+      <div id="pl-costs-hold-wrap">
+        <h3>Money to show</h3>
+        <p class="small muted">Proof of funds is not a fee. It stays in your account, so it is not in the total.</p>
+        <ul class="costs" id="pl-costs-hold"></ul>
+      </div>
+      <p class="small muted" id="pl-costs-note"></p>
+      <h3>Your own costs</h3>
+      <p class="small muted">Flights, housing deposit, insurance, translations. They count in the total.</p>
+      <ul class="costs" id="pl-costs-extra"></ul>
+      <form class="cost-add" id="pl-cost-add">
+        <div class="field"><label for="cx-label">What is it for</label><input type="text" id="cx-label" maxlength="60" placeholder="Flight, deposit, translation"></div>
+        <div class="field"><label for="cx-amount">Amount in €</label><input type="text" inputmode="decimal" id="cx-amount" placeholder="0"></div>
+        <button type="submit" class="btn light">Add cost</button>
+      </form>
+    </section>
+
+    <!-- Calendar -->
+    <section id="tab-calendar" role="tabpanel" aria-labelledby="tabbtn-calendar" class="tabpanel" hidden>
+      <div class="cal-head">
+        <h2 id="cal-title"></h2>
+        <div class="btn-row">
+          <button type="button" class="btn light small-btn" id="cal-prev" aria-label="Previous month">‹</button>
+          <button type="button" class="btn light small-btn" id="cal-today">Today</button>
+          <button type="button" class="btn light small-btn" id="cal-next" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-title"></div>
+      <p class="small muted cal-legend"><span class="lg lg-win"></span> Window to do the step <span class="lg lg-mk"></span> Deadline (step number)</p>
+      <h3>All dates</h3>
+      <div id="cal-agenda"></div>
+    </section>
+
+    <!-- Share and save -->
+    <section id="tab-share" role="tabpanel" aria-labelledby="tabbtn-share" class="tabpanel" hidden>
+      <div class="share-grid">
+        <div class="share-card">
+          <h3>Add to your calendar</h3>
+          <p class="small muted">Creates one all-day event per open step, with the dates from your plan.</p>
+          <div class="field"><label for="cl-remind">Reminder</label>
+            <select id="cl-remind"><option value="0">None</option><option value="1">1 day before</option><option value="3">3 days before</option><option value="7">1 week before</option><option value="14">2 weeks before</option></select>
+          </div>
+          <div class="btn-row"><button type="button" class="btn" id="cl-ics-all">Download .ics</button><button type="button" class="btn light" id="cl-ics-copy">Copy calendar text</button></div>
+          <p class="small muted">For one step, use Add to calendar on the step. Google Calendar and Outlook.com links work in any browser.</p>
+        </div>
+        <div class="share-card">
+          <h3>Print or save as PDF</h3>
+          <p class="small muted">Steps, documents, costs, where to apply and sources on clean pages.</p>
+          <div class="btn-row"><button type="button" class="btn" id="pl-print-btn">Print or save as PDF</button><button type="button" class="btn light" id="pl-html-btn">Download printable file</button></div>
+        </div>
+        <div class="share-card">
+          <h3>Copy as text</h3>
+          <p class="small muted">For an email, a chat or your notes app.</p>
+          <div class="btn-row"><button type="button" class="btn" id="cl-copy">Copy plan</button><button type="button" class="btn light" id="pl-txt-btn">Download .txt</button></div>
+          <textarea id="cl-copy-fallback" rows="6" hidden aria-label="Text to copy"></textarea>
+        </div>
+        <div class="share-card">
+          <h3>Backup</h3>
+          <p class="small muted">Your plans live in this browser only. Save a backup file to keep them or move them to another device.</p>
+          <div class="btn-row"><button type="button" class="btn" id="pl-backup">Download backup</button>
+            <label class="btn light file-btn" for="pl-restore">Restore backup<input type="file" id="pl-restore" accept="application/json,.json" class="sr-only"></label></div>
+          <p class="small"><button type="button" class="linklike danger" id="cl-clear">Reset this plan</button></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="plan-sources" aria-labelledby="pl-src-h">
+      <h2 id="pl-src-h">Sources</h2>
+      <ol class="refs numbered" id="cl-sources"></ol>
+      <h3 id="cl-more-h">More official pages</h3>
+      <ul class="links" id="cl-more"></ul>
+      <p class="small muted">General information, not legal advice. Saved in this browser only.</p>
+    </section>
+  </div>
+  <div id="cl-msg" class="toast" role="status" aria-live="polite" hidden></div>
+ </div>
+</div>
+
+<!-- ============ PAGE: PRICING ============ -->
+<div id="pricing" data-view hidden>
+  <section class="page-head">
+    <div class="wrap narrow-head">
+      <p class="eyebrow">Pricing</p>
+      <h1>One plan. €29.</h1>
+      <p class="lede">Pay once for one route: your passport, one destination and your purpose. No subscription.</p>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="price-grid">
+      <article class="price-card">
+        <h2>Free check</h2>
+        <p class="price"><span class="cur">€</span>0</p>
+        <p class="small muted">to know where you stand</p>
+        <ul class="ticks">
+          <li>Whether your passport needs a visa</li>
+          <li>Funds, work rights and time after graduating</li>
+          <li>Fee overview and official links</li>
+          <li>Your first three steps</li>
+          <li>Compare countries, destination and passport pages</li>
+        </ul>
+        <a class="btn light block" href="#tool">Check my route</a>
+      </article>
+      <article class="price-card featured">
+        <p class="badge solid">Most useful</p>
+        <h2>ClearEntry Plan</h2>
+        <p class="price"><span class="cur">€</span>29</p>
+        <p class="small muted">one-time, per route</p>
+        <ul class="ticks">
+          <li>Everything in the free check</li>
+          <li>Full step-by-step plan in four phases</li>
+          <li>Dates counted back from your start date</li>
+          <li>Overdue and due-soon alerts</li>
+          <li>Document tracker with statuses and notes</li>
+          <li>Cost tracker with your own costs</li>
+          <li>Calendar view, Google, Outlook and .ics reminders</li>
+          <li>Print, PDF, text and backup</li>
+          <li>Updates when rules change, until your start date</li>
+        </ul>
+        <a class="btn block" href="#checklist">Start my plan</a>
+        <p class="proto-note"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> Student project prototype. No payment is taken, so the full plan is open to try.</p>
+      </article>
+    </div>
+
+    <div class="pricing-more">
+    <h2 class="sub-h">Free check or plan?</h2>
+    <div class="table-wrap">
+      <table class="grid compare-table">
+        <thead><tr><th scope="col">What you get</th><th scope="col">Free</th><th scope="col">Plan</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Visa answer for your passport</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Key rules, fee overview, official links</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Steps</th><td>First 3</td><td>All, in four phases</td></tr>
+          <tr><th scope="row">Dates and overdue alerts</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Document tracker</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Cost tracker</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Calendar view and reminders</th><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Print, PDF, backup</th><td>No</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sub-h">Questions</h2>
+    <div class="faq">
+      <details><summary>What does "per route" mean?</summary><p>One passport, one destination and one purpose, for example India passport, Germany, study. Another route is another plan.</p></details>
+      <details><summary>Does ClearEntry apply for my visa?</summary><p>No. You apply on the official site, at the embassy or at the visa centre. ClearEntry shows what to do, when, and where.</p></details>
+      <details><summary>Is it official?</summary><p>No. ClearEntry is independent and links to official sources next to every fact. See <a href="#sources">Sources</a>.</p></details>
+      <details><summary>Where is my plan stored?</summary><p>In your own browser on this device. There is no account. Download a backup to keep it safe.</p></details>
+    </div>
+    </div>
   </div>
 </div>
 
@@ -252,7 +552,7 @@
       </div>
       <fieldset class="field">
         <legend class="label">Purpose</legend>
-        <div class="seg row">
+        <div class="pills">
           <input type="radio" name="purpose4" id="a-study" value="study" data-bind="purpose">
           <label for="a-study">Study, over 90 days</label>
           <input type="radio" name="purpose4" id="a-short" value="short" data-bind="purpose">
@@ -292,7 +592,7 @@
       <select id="origin2" data-bind="origin"></select>
     </div>
     <h2 class="sub">Study options on <span id="cmp-origin">an Indian</span> passport</h2>
-    <p class="muted">Select a country to open its checklist.</p>
+    <p class="muted">Select a country to open its plan.</p>
     <div class="table-wrap">
       <table class="grid">
         <thead><tr><th scope="col">Destination</th><th scope="col">Entry route</th><th scope="col">Funds / month</th><th scope="col">Official fees</th><th scope="col">Work while studying</th><th scope="col">After graduating</th></tr></thead>
@@ -419,17 +719,42 @@
   </div>
 </div>
 
+
 </main>
 
 <footer class="site-foot">
-  <div class="wrap">
-    <p><strong>ClearEntry</strong> · Business Organisation group project · Rules checked <span data-verified>30 Nov 2026</span></p>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#home" aria-label="ClearEntry home">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="brand-name">ClearEntry</span>
+      </a>
+      <p class="small muted">Visa and entry planning for the EU. Rules checked <span data-verified>30 Nov 2026</span>.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul><li><a href="#tool">Check your route</a></li><li><a href="#checklist">My plan</a></li><li><a href="#assistant">Assistant</a></li><li><a href="#pricing">Pricing</a></li></ul>
+    </nav>
+    <nav aria-label="Explore">
+      <h2>Explore</h2>
+      <ul><li><a href="#destinations">Destinations</a></li><li><a href="#passports">Passports</a></li><li><a href="#compare">Compare</a></li><li><a href="#guides">Guides</a></li></ul>
+    </nav>
+    <nav aria-label="Trust">
+      <h2>Trust</h2>
+      <ul><li><a href="#sources">Sources</a></li><li><a href="#changes">What changed</a></li></ul>
+    </nav>
+  </div>
+  <div class="wrap foot-legal">
+    <p class="small muted">General information, not legal advice. ClearEntry is independent and is not a government service. Student project prototype: no payments are taken.</p>
   </div>
 </footer>
 
 <script src="assets/data.js"></script>
 <script src="assets/embassies.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/site.js"></script>
 <script src="assets/assistant.js"></script>
+<script>CE_CORE.boot();</script>
 </body>
 </html>
