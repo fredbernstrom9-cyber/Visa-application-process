@@ -53,11 +53,21 @@ Remove the whole AI prompt section its not needed for the webiste because it wil
 
 Note: the website no longer contains this statement or the prompts. They are kept here for the report.
 
-**Prompt 6 (current version)**
+**Prompt 6 (checklist page and calendar)**
 
 ```
 Make the checklist like a different page on the website but other then that i like it and make the checklist more advanced like "add to calnder" festure and more
 ```
+
+**Prompt 7 (current version)**
+
+```
+remove embassies page and add way more sources also is it possible to add a chatbot to the webiste, like as an ai assistant
+```
+
+## AI inside the website
+
+The Assistant page can call Claude when the site is opened inside claude.ai (the `sample` capability, which uses the viewer's own Claude account and asks for permission). It gives Claude four page tools that read the site's own rulebook, and it tells Claude to answer only from them and to cite the official URLs they return. Outside claude.ai the page uses simple keyword matching on the same rulebook and says that AI answers are not available.
 
 ## Limits of the AI output
 

@@ -314,3 +314,20 @@ h2 sup.cites { font-size: 0.45em; font-weight: 400; }
 }
 .seg.row { grid-template-columns: 22px auto 22px auto; justify-content: start; gap: 8px 10px; }
 .seg.row label { margin-right: 20px; }
+
+/* assistant */
+.chat { display: grid; border-top: 1px solid var(--line); max-width: 760px; }
+.msg { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.msg .who { font-size: 0.9rem; }
+.msg.bot .who { color: var(--accent); }
+.msg .body p { margin: 0 0 8px; }
+.msg .body p:last-child { margin-bottom: 0; }
+.msg .body ul { margin: 0 0 8px; padding-left: 1.2em; display: grid; gap: 4px; }
+.msg .actions { font-weight: 700; }
+.chat-form { display: grid; gap: 10px; max-width: 760px; }
+.chat-form textarea { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 0; padding: 10px; resize: vertical; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.suggest { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; max-width: 760px; }
+.suggest .linklike { font: inherit; text-align: left; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.panel .eu-more, .panel .eu-more:last-of-type { border: 0; padding: 4px 0; }
+.eu-more summary { color: var(--accent); font-weight: 700; }

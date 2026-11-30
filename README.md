@@ -6,13 +6,13 @@ The site is a set of pages, switched by the address hash:
 
 | Page | What it contains |
 |---|---|
-| **Checker** (`#tool`) | Pick a passport, destination and purpose. The result has the answer, a preview of the steps, money, key rules, and a **Sources** section with the embassy pages, your own government and every cited source |
+| **Checker** (`#tool`) | Pick a passport, destination and purpose. The result has the answer, a preview of the steps, money, key rules, and a **Sources** section with the embassy pages, your own government, every cited source and more official pages for the destination |
 | **Checklist** (`#checklist`) | The step-by-step checklist for the chosen route, with its own passport, destination and purpose controls. Tick steps and documents; add a start date to get a date window for each step with a set timing; set your own date and a note per step; add a step or all steps to a calendar (Google Calendar, Outlook.com or an .ics file with reminders); filter to do / done; see days to the start and the next deadline; copy the checklist as text |
+| **Assistant** (`#assistant`) | Ask questions in plain words. Inside claude.ai it uses Claude with page tools that read the rulebook and cite official pages (the `sample` capability). Everywhere else it answers from the same rulebook with simple keyword matching and says so |
 | **Compare** (`#compare`) | Study options in all eight full-guide countries for the chosen passport, with a funds chart |
 | **Destinations** (`#destinations`) | All 27 EU countries; select one to open its checklist |
 | **Passports** (`#passports`) | All 43 passports by region; select one to open the checker |
 | **Guides** (`#guides`) | Short explainers: 90/180 rule, type C and D visas, EES, ETIAS, proof of funds, scams |
-| **Embassies** (`#embassies`) | Embassy and consulate pages by passport country, plus each destination's worldwide portal |
 | **What changed** (`#changes`) | Dated log of 19 rule changes (May 2025 to Aug 2026) |
 | **Sources** (`#sources`) | How the rules were checked, corrections, the full APA 7 reference list, disclaimer |
 
@@ -26,7 +26,7 @@ The site is a set of pages, switched by the address hash:
   - Europe & Central Asia: Kazakhstan, Russia, Türkiye, Ukraine, United Kingdom, Uzbekistan.
   - Americas & Oceania: Argentina, Australia, Brazil, Chile, Colombia, Mexico.
 - **27 EU destinations.** Full guides for France, Germany, Netherlands, Spain, Italy, Ireland, Poland and Sweden; basic guides for the other 19, each linked to that country's official study-permit page. Schengen short-stay rules (visa or visa-free, EES, ETIAS status, 90/180) apply to all.
-- **Sources:** about 150 cited sources, almost all official, plus 150 embassy and consulate pages and the foreign ministry of each of the 43 passport countries.
+- **Sources:** 355 sources, 350 of them official: EU law and portals, each destination's immigration authority, study portal and ministries, the embassy and consulate pages, and the foreign ministry of each passport country. Every destination also has a list of more official pages (about 8 to 14 each) shown in the result.
 - **No tuition estimates.** Tuition is set by each institution, so the checker shows only official government fees.
 - **Rules checked:** first on 24 September 2026, with the key figures (funds, ETIAS and EES status, the EU visa-exempt list, exchange rates) checked again on 30 November 2026. Key figures carry a confidence label: *Official source*, *2+ sources* or *Verify*.
 - **Exchange rates:** Polish zloty and Swedish krona amounts use the ECB reference rates of 27 November 2026 (`FX` in `assets/data.js`).
@@ -59,7 +59,7 @@ All rules live in [`assets/data.js`](assets/data.js):
 3. Add a line to `CHANGES` with the date and the source id.
 4. Update `VERIFIED` and, for Polish and Swedish figures, `FX` at the top of the file.
 
-Embassy pages are in [`assets/embassies.js`](assets/embassies.js), keyed by passport code and then destination code.
+Embassy pages are in [`assets/embassies.js`](assets/embassies.js), keyed by passport code and then destination code. The more official pages for each destination are in `MORE` in `assets/data.js` (ids into `SOURCES`).
 
 ## Files
 
@@ -67,7 +67,8 @@ Embassy pages are in [`assets/embassies.js`](assets/embassies.js), keyed by pass
 index.html                 all pages
 assets/style.css           plain white stylesheet: colours, layout, components
 assets/data.js             the rulebook: passports, destinations, change log, sources
-assets/embassies.js        embassy and consulate pages per passport and destination
+assets/embassies.js        embassy and consulate pages per passport and destination (shown in each result)
+assets/assistant.js        the Assistant page: AI mode (claude.ai) and keyword fallback
 assets/app.js              checker logic, citations, comparison chart, routing
 docs/PESTEL.md             completed and revised PESTEL for the report (not shown on the site)
 docs/AI_USE_STATEMENT.md   AI disclosure for the report (not shown on the website)

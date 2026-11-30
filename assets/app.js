@@ -500,6 +500,13 @@
     return list.map(function (l) { return "<li>" + link(l.label, l.url) + (l.tag ? ' <span class="tag">' + esc(l.tag) + "</span>" : "") + "</li>"; }).join("");
   }
 
+  function moreItems(ids) {
+    return ids.filter(function (k) { return D.SOURCES[k]; }).map(function (k) {
+      var s = D.SOURCES[k];
+      return "<li>" + link(s.title, s.url) + ' <span class="tag">' + esc(s.pub) + "</span></li>";
+    }).join("");
+  }
+
   function renderResultSources(r) {
     var o = r.o;
     $("#refs-title").textContent = "Sources for " + o.name + " → " + r.name;
@@ -519,6 +526,12 @@
         ' <span class="t ' + s.type + '">' + (s.type === "official" ? "Official" : "Secondary") + "</span></span></li>";
     }).join("");
     $("#r-refs-count").textContent = refs.length + " cited · " + official + " official";
+    var moreHTML = moreItems(D.MORE[r.code] || []);
+    $("#r-more-h").textContent = "More official pages: " + r.name;
+    $("#r-more").innerHTML = moreHTML;
+    $("#r-more-eu").innerHTML = moreItems(D.MORE_EU || []);
+    $("#cl-more-h").textContent = "More official pages: " + r.name;
+    $("#cl-more").innerHTML = moreHTML;
     $("#cl-sources").innerHTML = refs.map(function (k, i) {
       var s = D.SOURCES[k];
       return '<li id="cl-ref-' + (i + 1) + '"><span class="n">[' + (i + 1) + "]</span><span>" + apa(s) + link(s.url, s.url) +
@@ -781,10 +794,8 @@
   }
 
   /* ---------- compare ---------- */
-  function renderCompare() {
-    var o = ORIGIN[state.origin];
-    $("#cmp-origin").textContent = (/^[AEIOU]/.test(o.adj) ? "an " : "a ") + o.adj;
-    var rows = FULL_ORDER.map(function (c) {
+  function compareRows(o) {
+    return FULL_ORDER.map(function (c) {
       var d = D.DEST[c];
       var cta = c === "IRL" && o.cta;
       var entry;
@@ -800,6 +811,12 @@
       fees.forEach(function (f) { if (f.eur == null) open = true; else known += f.eur; });
       return { code: c, name: d.name, entry: entry, funds: cta ? 0 : d.fundsEURmonth, fundsCur: d.fundsCurrency, work: cta ? "Unrestricted" : d.work.short, post: cta ? "Unlimited" : d.post.short, fees: known, feesOpen: open, cta: cta };
     });
+  }
+
+  function renderCompare() {
+    var o = ORIGIN[state.origin];
+    $("#cmp-origin").textContent = (/^[AEIOU]/.test(o.adj) ? "an " : "a ") + o.adj;
+    var rows = compareRows(o);
     $("#cmp-body").innerHTML = rows.map(function (x) {
       return '<tr class="' + (x.code === state.dest ? "is-selected" : "") + '"><th scope="row"><button class="linklike" data-dest="' + x.code + '">' + esc(x.name) + "</button></th>" +
         "<td>" + esc(x.entry) + "</td>" +
@@ -900,19 +917,108 @@
     $all("[data-count-src]").forEach(function (el) { el.textContent = items.length; });
     $all("[data-count-origins]").forEach(function (el) { el.textContent = D.ORIGINS.length; });
 
-    var names = {};
-    FULL_ORDER.forEach(function (c) { names[c] = D.DEST[c].name; });
-    var sorted = D.ORIGINS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
-    $("#emb-list").innerHTML = sorted.map(function (o) {
-      var e = EMB[o.code] || {};
-      var li = FULL_ORDER.filter(function (c) { return e[c]; }).map(function (c) { return "<li><b>" + esc(names[c]) + ":</b> " + link(e[c][0], e[c][1]) + "</li>"; });
-      if (o.gov) li.push("<li><b>Own government:</b> " + link(o.gov[0], o.gov[1]) + "</li>");
-      return "<details><summary>" + esc(o.name) + ' <span class="muted small">' + li.length + " links</span></summary><ul>" + li.join("") + "</ul></details>";
-    }).join("");
+    $("#ref-filter").addEventListener("input", function () {
+      var q = this.value.trim().toLowerCase(), shown = 0;
+      $all("#ref-list li").forEach(function (li) {
+        var hit = !q || li.textContent.toLowerCase().indexOf(q) > -1;
+        li.hidden = !hit;
+        if (hit) shown++;
+      });
+      $("#ref-counts").textContent = q ? shown + " of " + items.length + " sources match." : items.length + " sources, " + off + " of them official.";
+    });
   }
 
+  /* ---------- data for the assistant page ---------- */
+  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  var ORIGIN_ALIAS = { "america": "USA", "usa": "USA", "uk": "GBR", "britain": "GBR", "england": "GBR", "uae": "ARE", "emirates": "ARE", "emirati": "ARE", "korea": "KOR" };
+  var DEST_ALIAS = { "holland": "NLD", "netherlands": "NLD", "the netherlands": "NLD", "dutch": "NLD", "czech republic": "CZE", "czech": "CZE" };
+  function findOrigin(text) {
+    var raw = String(text || ""), t = " " + norm(raw) + " ", best = null, bestLen = 0;
+    D.ORIGINS.forEach(function (o) {
+      [o.name, o.adj].forEach(function (n) {
+        var k = norm(n);
+        if (k && t.indexOf(" " + k + " ") > -1 && k.length > bestLen) { best = o.code; bestLen = k.length; }
+      });
+      if (raw.trim().toUpperCase() === o.code || new RegExp("\\b" + o.code + "\\b").test(raw)) { best = o.code; bestLen = 99; }
+    });
+    if (!best || bestLen < 99) {
+      Object.keys(ORIGIN_ALIAS).forEach(function (k) { if (t.indexOf(" " + k + " ") > -1 && k.length >= bestLen && ORIGIN[ORIGIN_ALIAS[k]]) { best = ORIGIN_ALIAS[k]; bestLen = k.length; } });
+      if (/\bUS\b/.test(raw) && ORIGIN.USA) best = "USA";
+    }
+    return best;
+  }
+  function findDest(text) {
+    var raw = String(text || ""), t = " " + norm(raw) + " ", best = null, bestLen = 0;
+    FULL_ORDER.map(function (c) { return D.DEST[c]; }).concat(D.BASIC).forEach(function (d) {
+      var k = norm(d.name);
+      if (k && t.indexOf(" " + k + " ") > -1 && k.length > bestLen) { best = d.code; bestLen = k.length; }
+      if (raw.trim().toUpperCase() === d.code) { best = d.code; bestLen = 99; }
+    });
+    if (bestLen < 99) {
+      Object.keys(DEST_ALIAS).forEach(function (k) { if (t.indexOf(" " + k + " ") > -1 && k.length >= bestLen) { best = DEST_ALIAS[k]; bestLen = k.length; } });
+    }
+    return best;
+  }
+  function srcList(reg, ids) {
+    return uniq([].concat(ids || [])).filter(function (k) { return D.SOURCES[k]; }).map(function (k) {
+      if (!reg.map[k]) { reg.n++; reg.map[k] = "s" + reg.n; reg.out[reg.map[k]] = { publisher: D.SOURCES[k].pub, title: D.SOURCES[k].title, url: D.SOURCES[k].url }; }
+      return reg.map[k];
+    });
+  }
+  /* A compact, plain-data summary of one route, for the assistant. Does not touch what is shown on screen. */
+  function summarize(originCode, destCode, purpose) {
+    if (!ORIGIN[originCode] || !destObj(destCode)) return null;
+    var keep = { o: state.origin, d: state.dest, p: state.purpose }, r;
+    state.origin = originCode; state.dest = destCode; state.purpose = purpose === "short" ? "short" : "study";
+    try { r = resolve(); } finally { state.origin = keep.o; state.dest = keep.d; state.purpose = keep.p; }
+    var reg = { n: 0, map: {}, out: {} };
+    var res = {
+      passport: r.o.name, destination: r.name, purpose: r.purpose === "study" ? "study for more than 90 days" : "short stay of up to 90 days", rulesChecked: D.VERIFIED,
+      answer: r.headline.text, answerSources: srcList(reg, r.headline.src),
+      figures: r.figures.map(function (f) { return { label: f[0], value: f[1], detail: f[2] || "", sources: srcList(reg, f[3]) }; }),
+      watchOut: r.watch.map(function (w) { return { text: w.text, sources: srcList(reg, w.src) }; }),
+      steps: r.steps.map(function (s) { return { when: s.when, title: s.title, detail: s.body, sources: srcList(reg, s.src) }; }),
+      documents: r.docs,
+      money: (r.money || []).map(function (m) { return { item: m.label, euro: m.eur == null ? "varies" : m.eur, note: m.note || "" }; }),
+      keyRules: r.facts.map(function (f) { return { topic: f[0], text: f[1], sources: srcList(reg, f[3]) }; }),
+      whereToApply: embassyLinks(r).items.slice(0, 4).map(function (l) { return { label: l.label, url: l.url }; }),
+      moreOfficialPages: (D.MORE[r.code] || []).slice(0, 6).filter(function (k) { return D.SOURCES[k]; }).map(function (k) { return { title: D.SOURCES[k].title, url: D.SOURCES[k].url }; })
+    };
+    res.sources = reg.out;
+    return res;
+  }
+  function compareSummary(originCode) {
+    var o = ORIGIN[originCode];
+    if (!o) return null;
+    return { passport: o.name, note: "Monthly funds in euros, official fees known for this passport in euros, then work rights and time after graduating.", rows: compareRows(o).map(function (x) {
+      return { destination: x.name, entryRoute: x.entry, fundsPerMonthEUR: x.cta ? 0 : Math.round(x.funds), officialFeesEUR: x.cta ? 0 : Math.round(x.fees), moreFeesApply: !!x.feesOpen, workWhileStudying: x.work, afterGraduating: x.post };
+    }) };
+  }
+  var routeListeners = [];
+  window.CE_APP = {
+    verified: D.VERIFIED,
+    state: function () { return { origin: state.origin, dest: state.dest, purpose: state.purpose }; },
+    originName: function (c) { return ORIGIN[c] ? ORIGIN[c].name : ""; },
+    destName: function (c) { return destObj(c) ? destObj(c).name : ""; },
+    originNames: function () { return D.ORIGINS.map(function (o) { return o.name; }); },
+    destNames: function () { return FULL_ORDER.map(function (c) { return D.DEST[c].name; }).concat(D.BASIC.map(function (b) { return b.name; })); },
+    findOrigin: findOrigin, findDest: findDest, summarize: summarize, compare: compareSummary,
+    guides: function () {
+      var g = {};
+      $all("#guides .guide-list section").forEach(function (sec) { g[$("h2", sec).textContent] = $all("p", sec).map(function (p) { return p.textContent; }).join(" "); });
+      return g;
+    },
+    changes: function (n) {
+      return D.CHANGES.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, n || 10).map(function (c) {
+        var src = D.SOURCES[c.src];
+        return { date: c.date, where: c.where, what: c.what, sourceUrl: src ? src.url : "", sourcePublisher: src ? src.pub : "" };
+      });
+    },
+    onRoute: function (fn) { routeListeners.push(fn); }
+  };
+
   /* ---------- routing between views ---------- */
-  var VIEWS = ["tool", "checklist", "compare", "destinations", "passports", "guides", "embassies", "changes", "sources"];
+  var VIEWS = ["tool", "checklist", "assistant", "compare", "destinations", "passports", "guides", "changes", "sources"];
   function route() {
     var id = (location.hash || "#tool").slice(1);
     var el = id ? document.getElementById(id) : null;
@@ -934,6 +1040,7 @@
   function renderAll() {
     syncControls();
     renderResult();
+    routeListeners.forEach(function (fn) { try { fn(); } catch (e) { /* listener errors never break the page */ } });
     if (!$("#compare").hidden) renderCompare();
   }
 
