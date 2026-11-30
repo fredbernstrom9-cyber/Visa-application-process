@@ -58,7 +58,7 @@ p { margin: 0; }
 .small { font-size: 0.9rem; }
 .muted { color: var(--muted); }
 
-.wrap { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; max-width: 1080px; margin-inline: auto; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
 
 /* ---------- header ---------- */
 .site-head { border-bottom: 1px solid var(--line); }
