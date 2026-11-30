@@ -45,13 +45,19 @@ Can you please update the website so information is to date and make it white an
 Add a step by step checklist to the service, like a model where if you type in natioality and where you study youll get a step by step checklist for what to do
 ```
 
-**Prompt 5 (current version)**
+**Prompt 5 (pages, no AI statement on the site)**
 
 ```
 Remove the whole AI prompt section its not needed for the webiste because it will be stated else where so remove everything with ai disclaimer and also make the website less wordy, and instead add more different like pages you can click onto instead
 ```
 
 Note: the website no longer contains this statement or the prompts. They are kept here for the report.
+
+**Prompt 6 (current version)**
+
+```
+Make the checklist like a different page on the website but other then that i like it and make the checklist more advanced like "add to calnder" festure and more
+```
 
 ## Limits of the AI output
 

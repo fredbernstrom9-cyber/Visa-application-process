@@ -16,6 +16,7 @@
     <a class="brand" href="#tool" aria-label="ClearEntry home"><span class="brand-name">ClearEntry</span></a>
     <nav class="nav" aria-label="Main">
       <a href="#tool">Checker</a>
+      <a href="#checklist">Checklist</a>
       <a href="#compare">Compare</a>
       <a href="#destinations">Destinations</a>
       <a href="#passports">Passports</a>
@@ -40,19 +41,19 @@
         <div class="field-row">
           <div class="field">
             <label for="origin">Your passport</label>
-            <select id="origin"></select>
+            <select id="origin" data-bind="origin"></select>
           </div>
           <div class="field">
             <label for="dest">Where you are going</label>
-            <select id="dest"></select>
+            <select id="dest" data-bind="dest"></select>
           </div>
         </div>
         <fieldset class="field">
           <legend class="label">Purpose</legend>
           <div class="seg">
-            <input type="radio" name="purpose" id="p-study" value="study">
+            <input type="radio" name="purpose" id="p-study" value="study" data-bind="purpose">
             <label for="p-study">Study, over 90 days<small>Degree or long course</small></label>
-            <input type="radio" name="purpose" id="p-short" value="short">
+            <input type="radio" name="purpose" id="p-short" value="short" data-bind="purpose">
             <label for="p-short">Short stay, up to 90 days<small>Travel or visit</small></label>
           </div>
         </fieldset>
@@ -75,34 +76,12 @@
             <ul id="r-watch-list"></ul>
           </div>
 
-          <section class="panel" id="checklist" aria-labelledby="steps-h">
+          <section class="panel" aria-labelledby="steps-h">
             <div class="panel-head">
-              <h3 id="steps-h">Your checklist</h3>
-              <span class="small muted" id="s-progress-label"></span>
+              <h3 id="steps-h">Steps</h3>
+              <a class="btn" href="#checklist">Open your checklist</a>
             </div>
-            <div class="panel-body">
-              <div class="startdate">
-                <label for="start-date" id="start-label">Course start date</label>
-                <input type="date" id="start-date">
-                <p class="small muted" id="start-help"></p>
-              </div>
-              <div class="progress" aria-hidden="true"><span id="s-progress"></span></div>
-              <ol class="steps" id="r-steps"></ol>
-              <p class="small muted">Saved in this browser only.</p>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="docs-h">
-            <div class="panel-head">
-              <h3 id="docs-h">Documents<span id="r-docs-cite"></span></h3>
-              <span class="small muted" id="r-progress-label"></span>
-            </div>
-            <div class="panel-body">
-              <div class="progress" aria-hidden="true"><span id="r-progress"></span></div>
-              <ul class="checklist" id="r-docs"></ul>
-              <div><button type="button" class="btn" id="copy-docs">Copy checklist</button></div>
-              <textarea id="copy-fallback" class="small" rows="6" hidden aria-label="Checklist text to copy" style="width:100%;font-family:var(--f-mono)"></textarea>
-            </div>
+            <div class="panel-body"><ol class="mini-steps" id="r-steps-preview"></ol></div>
           </section>
 
           <div class="scam">
@@ -160,6 +139,7 @@
     <nav class="more" aria-label="More pages">
       <h2>More</h2>
       <ul>
+        <li><a href="#checklist">Open your checklist</a></li>
         <li><a href="#compare">Compare countries for your passport</a></li>
         <li><a href="#destinations">Browse destinations</a></li>
         <li><a href="#guides">Read the guides</a></li>
@@ -169,13 +149,91 @@
   </div>
 </div>
 
+<!-- ============ PAGE: CHECKLIST ============ -->
+<div id="checklist" data-view hidden>
+  <div class="wrap page">
+    <h1>Your checklist</h1>
+    <form class="picker" id="picker3" aria-label="Choose your trip" onsubmit="return false">
+      <div class="field-row">
+        <div class="field">
+          <label for="origin3">Your passport</label>
+          <select id="origin3" data-bind="origin"></select>
+        </div>
+        <div class="field">
+          <label for="dest3">Where you are going</label>
+          <select id="dest3" data-bind="dest"></select>
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend class="label">Purpose</legend>
+        <div class="seg row">
+          <input type="radio" name="purpose3" id="q-study" value="study" data-bind="purpose">
+          <label for="q-study">Study, over 90 days</label>
+          <input type="radio" name="purpose3" id="q-short" value="short" data-bind="purpose">
+          <label for="q-short">Short stay, up to 90 days</label>
+        </div>
+      </fieldset>
+    </form>
+
+    <p class="meta" id="cl-route"></p>
+
+    <div class="startdate">
+      <label for="start-date" id="start-label">Course start date</label>
+      <input type="date" id="start-date">
+      <p class="small muted" id="start-help"></p>
+    </div>
+
+    <ul class="plain" id="cl-summary"></ul>
+
+    <div class="tools">
+      <fieldset class="filter">
+        <legend>Show</legend>
+        <input type="radio" name="clfilter" id="f-all" value="all" checked><label for="f-all">All</label>
+        <input type="radio" name="clfilter" id="f-todo" value="todo"><label for="f-todo">To do</label>
+        <input type="radio" name="clfilter" id="f-done" value="done"><label for="f-done">Done</label>
+      </fieldset>
+      <div class="field">
+        <label for="cl-remind">Calendar reminder</label>
+        <select id="cl-remind">
+          <option value="0">None</option>
+          <option value="1">1 day before</option>
+          <option value="3">3 days before</option>
+          <option value="7">1 week before</option>
+          <option value="14">2 weeks before</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="cl-ics-all">Add all to calendar (.ics)</button>
+      <button type="button" class="btn light" id="cl-ics-copy">Copy calendar text</button>
+      <button type="button" class="btn light" id="cl-copy">Copy checklist</button>
+      <button type="button" class="btn light" id="cl-clear">Clear ticks</button>
+    </div>
+    <p class="small muted" id="cl-msg" aria-live="polite"></p>
+    <textarea id="cl-copy-fallback" class="small" rows="6" hidden aria-label="Text to copy" style="width:100%;font-family:var(--f-mono)"></textarea>
+
+    <div class="progress" aria-hidden="true"><span id="s-progress"></span></div>
+    <p class="small muted" id="s-progress-label"></p>
+    <ol class="steps" id="cl-steps" data-filter="all"></ol>
+
+    <h2 class="sub">Documents<span id="cl-docs-cite"></span></h2>
+    <p class="small muted" id="cl-docs-label"></p>
+    <div class="progress" aria-hidden="true"><span id="cl-docs-progress"></span></div>
+    <ul class="checklist" id="cl-docs"></ul>
+
+    <h2 class="sub">Sources</h2>
+    <ol class="refs numbered" id="cl-sources"></ol>
+    <p class="small muted">Saved in this browser only.</p>
+  </div>
+</div>
+
 <!-- ============ PAGE: COMPARE ============ -->
 <div id="compare" data-view hidden>
   <div class="wrap page">
     <h1>Compare study options</h1>
     <div class="field inline">
       <label for="origin2">Your passport</label>
-      <select id="origin2"></select>
+      <select id="origin2" data-bind="origin"></select>
     </div>
     <h2 class="sub">Study options on <span id="cmp-origin">an Indian</span> passport</h2>
     <p class="muted">Select a country to open its checklist.</p>

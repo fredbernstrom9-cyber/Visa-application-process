@@ -89,7 +89,7 @@
   function destObj(code) { return D.DEST[code] || BASIC[code]; }
 
   /* ---------- citations: numbered in order of first use within one result ---------- */
-  var refs = [], refNum = {};
+  var refs = [], refNum = {}, refPrefix = "ref-";
   function resetRefs() { refs = []; refNum = {}; }
   function cite(ids) {
     ids = uniq([].concat(ids || [])).filter(function (k) { return D.SOURCES[k]; });
@@ -97,7 +97,7 @@
     return ' <sup class="cites">[' + ids.map(function (k) {
       if (!refNum[k]) { refs.push(k); refNum[k] = refs.length; }
       var s = D.SOURCES[k];
-      return '<a href="#ref-' + refNum[k] + '" title="' + esc(s.pub + ": " + s.title) + '">' + refNum[k] + "</a>";
+      return '<a href="#' + refPrefix + refNum[k] + '" title="' + esc(s.pub + ": " + s.title) + '">' + refNum[k] + "</a>";
     }).join(", ") + "]</sup>";
   }
 
@@ -110,41 +110,42 @@
   };
   var checks = saved.checks || {};
   var starts = saved.starts || {};
+  var meta = saved.meta || {};
+  var prefs = saved.prefs || {};
   var currentResult = null;
-  function persist() { save({ origin: state.origin, dest: state.dest, purpose: state.purpose, checks: checks, starts: starts }); }
+  function persist() { save({ origin: state.origin, dest: state.dest, purpose: state.purpose, checks: checks, starts: starts, meta: meta, prefs: prefs }); }
 
-  /* ---------- selectors ---------- */
+  /* ---------- selectors: every control with data-bind stays in step with the same state ---------- */
   function syncControls() {
-    $("#origin").value = state.origin;
-    $("#origin2").value = state.origin;
-    $("#dest").value = state.dest;
-    $("#p-" + state.purpose).checked = true;
+    $all("[data-bind]").forEach(function (el) {
+      if (el.type === "radio") el.checked = el.value === state.purpose;
+      else el.value = state[el.getAttribute("data-bind")];
+    });
   }
   function go(id) { if (location.hash === "#" + id) route(); else location.hash = id; }
 
   function buildSelectors() {
-    var os = $("#origin");
     var groups = {};
     D.ORIGINS.forEach(function (o) { (groups[o.group] = groups[o.group] || []).push(o); });
-    os.innerHTML = Object.keys(groups).map(function (g) {
+    var originHTML = Object.keys(groups).map(function (g) {
       var list = groups[g].slice();
       if (g !== "Most requested") list.sort(function (a, b) { return a.name.localeCompare(b.name); });
       return '<optgroup label="' + esc(g) + '">' + list.map(function (o) {
         return '<option value="' + o.code + '">' + esc(o.name) + "</option>";
       }).join("") + "</optgroup>";
     }).join("");
-    var ds = $("#dest");
     var full = FULL_ORDER.map(function (c) { return '<option value="' + c + '">' + esc(D.DEST[c].name) + "</option>"; }).join("");
     var basic = D.BASIC.map(function (b) { return '<option value="' + b.code + '">' + esc(b.name) + "</option>"; }).join("");
-    ds.innerHTML = '<optgroup label="Full guides">' + full + '</optgroup><optgroup label="Basic guides (other EU countries)">' + basic + "</optgroup>";
-    $("#origin2").innerHTML = os.innerHTML;
+    var destHTML = '<optgroup label="Full guides">' + full + '</optgroup><optgroup label="Basic guides (other EU countries)">' + basic + "</optgroup>";
+    $all('select[data-bind="origin"]').forEach(function (el) { el.innerHTML = originHTML; });
+    $all('select[data-bind="dest"]').forEach(function (el) { el.innerHTML = destHTML; });
     syncControls();
-
-    os.addEventListener("change", function () { state.origin = os.value; persist(); renderAll(); });
-    $("#origin2").addEventListener("change", function () { state.origin = this.value; persist(); renderAll(); });
-    ds.addEventListener("change", function () { state.dest = ds.value; persist(); renderAll(); });
-    $all('input[name="purpose"]').forEach(function (r) {
-      r.addEventListener("change", function () { if (r.checked) { state.purpose = r.value; persist(); renderAll(); } });
+    $all("[data-bind]").forEach(function (el) {
+      el.addEventListener("change", function () {
+        if (el.type === "radio") { if (!el.checked) return; state.purpose = el.value; }
+        else state[el.getAttribute("data-bind")] = el.value;
+        persist(); renderAll();
+      });
     });
   }
 
@@ -461,26 +462,8 @@
     $("#r-watch-list").innerHTML = r.watch.map(function (x) { return "<li>" + esc(x.text) + cite(x.src) + "</li>"; }).join("");
 
     currentResult = r;
-    renderSteps(r);
-
-    // documents
-    $("#r-docs-cite").innerHTML = cite(r.docsSrc);
-    var key = o.code + "-" + r.code + "-" + r.purpose;
-    var done = checks[key] || [];
-    $("#r-docs").innerHTML = r.docs.map(function (label, i) {
-      var id = "doc-" + i;
-      return '<li><label for="' + id + '"><input type="checkbox" id="' + id + '" data-i="' + i + '"' + (done.indexOf(i) > -1 ? " checked" : "") + "><span>" + esc(label) + "</span></label></li>";
-    }).join("");
-    updateProgress(r.docs.length, done.length);
-    $all("#r-docs input").forEach(function (cb) {
-      cb.addEventListener("change", function () {
-        var i = +cb.getAttribute("data-i");
-        var list = checks[key] || [];
-        if (cb.checked) { if (list.indexOf(i) < 0) list.push(i); } else { list = list.filter(function (x) { return x !== i; }); }
-        checks[key] = list; persist(); updateProgress(r.docs.length, list.length);
-      });
-    });
-    $("#copy-docs").onclick = function () { copyChecklist(r); };
+    renderStepPreview(r);
+    renderChecklist(r);
 
     // money
     var m = $("#r-money");
@@ -536,85 +519,265 @@
         ' <span class="t ' + s.type + '">' + (s.type === "official" ? "Official" : "Secondary") + "</span></span></li>";
     }).join("");
     $("#r-refs-count").textContent = refs.length + " cited · " + official + " official";
+    $("#cl-sources").innerHTML = refs.map(function (k, i) {
+      var s = D.SOURCES[k];
+      return '<li id="cl-ref-' + (i + 1) + '"><span class="n">[' + (i + 1) + "]</span><span>" + apa(s) + link(s.url, s.url) +
+        ' <span class="t ' + s.type + '">' + (s.type === "official" ? "Official" : "Secondary") + "</span></span></li>";
+    }).join("");
   }
 
-  function stepKey(r) { return r.o.code + "-" + r.code + "-" + r.purpose + "-steps"; }
+  /* ---------- the checklist page ----------
+   * Tickable steps, dates counted from the start date or set by the user, notes, calendar links and a .ics file. */
+  function routeKey(r) { return r.o.code + "-" + r.code + "-" + r.purpose; }
+  function stepKey(r) { return routeKey(r) + "-steps"; }
+  function metaFor(r) {
+    var k = routeKey(r), m = meta[k] || (meta[k] = {});
+    m.d = m.d || {}; m.n = m.n || {};
+    return m;
+  }
+  function today0() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+  function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+  function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function inDays(n) { return n === 0 ? "today" : n > 0 ? "in " + n + (n === 1 ? " day" : " days") : Math.abs(n) + (n === -1 ? " day" : " days") + " ago"; }
 
-  /* The step-by-step checklist: tickable steps, optional dates from the start date, and a "do this next" marker. */
-  function renderSteps(r) {
-    var key = stepKey(r), done = checks[key] || [];
-    var startStr = starts[r.purpose] || "";
-    var study = r.purpose === "study";
-    $("#start-label").textContent = study ? "Course start date" : "Date you travel";
-    var input = $("#start-date");
-    input.value = startStr;
-    var start = parseISO(startStr);
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    $("#start-help").textContent = !start
-      ? (study ? "Optional. Add it and steps with a set timing show a date, counted back from your course start." : "Optional. Add it and steps with a set timing, such as applying for a visa, show a date.")
-      : start < today ? "This date has passed. Pick a new one to see dates that are still ahead of you."
-      : "Dates are estimates counted from this date. Steps after arrival assume you arrive on it.";
-    $("#r-steps").innerHTML = r.steps.map(function (s, i) {
-      var due = dueInfo(s.when, startStr);
-      var timing = esc(s.when) + (due ? " · " + esc(due.text) : "");
-      return '<li data-late="' + (due && due.late ? "1" : "") + '"><span class="when"><span class="flag" hidden>Do this next</span>' + timing +
-        (due && due.late ? ' <span class="late">The date has passed. Do this as soon as you can.</span>' : "") + "</span>" +
-        '<h4><label for="step-' + i + '"><input type="checkbox" id="step-' + i + '" data-s="' + i + '"' + (done.indexOf(i) > -1 ? " checked" : "") + "><span>" + esc(s.title) + "</span></label></h4>" +
-        "<p>" + esc(s.body) + cite(s.src) + "</p></li>";
+  /* The date window for step i: the user's own date, else counted from the start date, else null. */
+  function stepWindow(r, i) {
+    var m = metaFor(r), custom = parseISO(m.d[i]);
+    if (custom) return { from: custom, to: custom, custom: true };
+    var start = parseISO(starts[r.purpose] || "");
+    var w = start ? dueWindow(r.steps[i].when, start) : null;
+    return w ? { from: w.from || null, to: w.to || null } : null;
+  }
+  function windowText(w) {
+    if (w.custom) return "your date " + dmy(w.from);
+    if (w.from && w.to) return dmyRange(w.from, w.to);
+    return w.to ? "by " + dmy(w.to) : "from " + dmy(w.from);
+  }
+  function stepEvent(r, i) {
+    var w = stepWindow(r, i);
+    if (!w) return null;
+    var s = r.steps[i], m = metaFor(r);
+    var from = w.from || w.to, to = w.to || w.from;
+    var desc = s.body + "\n\n" + (w.custom ? "Your date: " + dmy(from) + "." : "Do this " + windowText(w) + ".");
+    if (m.n[i]) desc += "\n\nMy note: " + m.n[i];
+    var urls = uniq([].concat(s.src || [])).filter(function (k) { return D.SOURCES[k]; }).slice(0, 2).map(function (k) { return D.SOURCES[k].url; });
+    if (urls.length) desc += "\n\nOfficial sources:\n" + urls.join("\n");
+    desc += "\n\nFrom your ClearEntry checklist: " + r.o.name + " passport to " + r.name + ".";
+    return { uid: routeKey(r) + "-" + i + "@clearentry", title: r.name + ": " + s.title, desc: desc, from: from, to: to };
+  }
+  function googleUrl(e) {
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) + "&dates=" + ymd(e.from) + "/" + ymd(addDays(e.to, 1)) + "&details=" + encodeURIComponent(e.desc);
+  }
+  function outlookUrl(e) {
+    return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject=" + encodeURIComponent(e.title) + "&startdt=" + isoDate(e.from) + "&enddt=" + isoDate(addDays(e.to, 1)) + "&body=" + encodeURIComponent(e.desc);
+  }
+  function icsEscape(t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsFold(line) {
+    var out = [], i = 0;
+    while (line.length - i > 60) { out.push(line.slice(i, i + 60)); i += 60; }
+    out.push(line.slice(i));
+    return out.join("\r\n ");
+  }
+  function buildICS(events, remindDays) {
+    var n = new Date();
+    var stamp = n.getUTCFullYear() + pad2(n.getUTCMonth() + 1) + pad2(n.getUTCDate()) + "T" + pad2(n.getUTCHours()) + pad2(n.getUTCMinutes()) + pad2(n.getUTCSeconds()) + "Z";
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ClearEntry//Checklist//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    events.forEach(function (e) {
+      L.push("BEGIN:VEVENT", "UID:" + e.uid, "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + ymd(e.from), "DTEND;VALUE=DATE:" + ymd(addDays(e.to, 1)),
+        "SUMMARY:" + icsEscape(e.title), "DESCRIPTION:" + icsEscape(e.desc));
+      if (remindDays > 0) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape(e.title), "TRIGGER:-P" + remindDays + "D", "END:VALARM");
+      L.push("END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.map(icsFold).join("\r\n") + "\r\n";
+  }
+  function downloadText(name, text, type) {
+    var url = URL.createObjectURL(new Blob([text], { type: type }));
+    var a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+  function remindDays() { return prefs.remind == null ? 7 : +prefs.remind; }
+  function say(text) { $("#cl-msg").textContent = text; }
+  function copyText(text, okMsg) {
+    function fallback() { var ta = $("#cl-copy-fallback"); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); say("Select the text below and copy it."); }
+    try { navigator.clipboard.writeText(text).then(function () { say(okMsg); }, fallback); } catch (e) { fallback(); }
+  }
+
+  function renderStepPreview(r) {
+    $("#r-steps-preview").innerHTML = r.steps.map(function (s) {
+      return "<li><b>" + esc(s.title) + "</b> <span class=\"muted\">" + esc(s.when) + "</span>" + cite(s.src) + "</li>";
     }).join("");
-    $all("#r-steps input").forEach(function (cb) {
+  }
+
+  function renderChecklist(r) {
+    var key = stepKey(r), done = checks[key] || [], m = metaFor(r);
+    var startStr = starts[r.purpose] || "", study = r.purpose === "study";
+    var start = parseISO(startStr);
+    $("#cl-route").textContent = r.o.name + " passport to " + r.name + " · " + (study ? "Study, over 90 days" : "Short stay, up to 90 days");
+    $("#start-label").textContent = study ? "Course start date" : "Date you travel";
+    $("#start-date").value = startStr;
+    $("#start-help").textContent = !start ? "Optional. Adds dates to the steps." : start < today0() ? "This date has passed. Pick a new one." : "Dates are estimates counted from this date.";
+    $("#cl-remind").value = String(remindDays());
+    $("#cl-steps").setAttribute("data-filter", ($('input[name="clfilter"]:checked') || { value: "all" }).value);
+
+    refPrefix = "cl-ref-";
+    $("#cl-steps").innerHTML = r.steps.map(function (s, i) {
+      var w = stepWindow(r, i), ev = stepEvent(r, i);
+      var late = !!(w && w.to && w.to < today0());
+      var cal = ev
+        ? '<a href="' + esc(googleUrl(ev)) + '" target="_blank" rel="noopener">Google Calendar</a> <a href="' + esc(outlookUrl(ev)) + '" target="_blank" rel="noopener">Outlook.com</a> <button type="button" class="linklike" data-ics="' + i + '">Download .ics</button>'
+        : '<span class="small muted">Add a start date or your own date to schedule this step.</span>';
+      return '<li data-late="' + (late ? "1" : "") + '"><span class="when"><span class="flag" hidden>Do this next.</span>' + esc(s.when) + (w ? " · " + esc(windowText(w)) : "") +
+        ' <span class="late" hidden>The date has passed. Do this as soon as you can.</span></span>' +
+        '<h4><label for="step-' + i + '"><input type="checkbox" id="step-' + i + '" data-s="' + i + '"' + (done.indexOf(i) > -1 ? " checked" : "") + "><span>" + esc(s.title) + "</span></label></h4>" +
+        "<p>" + esc(s.body) + cite(s.src) + "</p>" +
+        '<div class="step-tools"><label class="mini" for="sd-' + i + '">Your date <input type="date" id="sd-' + i + '" data-sd="' + i + '" value="' + esc(m.d[i] || "") + '"></label>' +
+        '<details class="cal"><summary>Add to calendar</summary><div class="cal-links">' + cal + "</div></details>" +
+        '<details class="note"' + (m.n[i] ? " open" : "") + '><summary>Note</summary><textarea id="note-' + i + '" data-n="' + i + '" rows="2" maxlength="500" aria-label="Note for step ' + (i + 1) + '">' + esc(m.n[i] || "") + "</textarea></details></div></li>";
+    }).join("");
+
+    var ddone = checks[key + "-docs"] || [];
+    $("#cl-docs-cite").innerHTML = cite(r.docsSrc);
+    $("#cl-docs").innerHTML = r.docs.map(function (label, i) {
+      return '<li><label for="doc-' + i + '"><input type="checkbox" id="doc-' + i + '" data-i="' + i + '"' + (ddone.indexOf(i) > -1 ? " checked" : "") + "><span>" + esc(label) + "</span></label></li>";
+    }).join("");
+    refPrefix = "ref-";
+    updateDocs(r.docs.length, ddone.length);
+
+    $all("#cl-steps input[data-s]").forEach(function (cb) {
       cb.addEventListener("change", function () {
         var i = +cb.getAttribute("data-s"), list = checks[key] || [];
         if (cb.checked) { if (list.indexOf(i) < 0) list.push(i); } else { list = list.filter(function (x) { return x !== i; }); }
-        checks[key] = list; persist(); markSteps();
+        checks[key] = list; persist(); markSteps(r);
       });
     });
-    markSteps();
+    $all("#cl-steps input[data-sd]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        var i = inp.getAttribute("data-sd");
+        if (inp.value && parseISO(inp.value)) m.d[i] = inp.value; else delete m.d[i];
+        persist(); renderChecklist(r);
+      });
+    });
+    $all("#cl-steps textarea[data-n]").forEach(function (ta) {
+      ta.addEventListener("input", function () {
+        var i = ta.getAttribute("data-n");
+        if (ta.value.trim()) m.n[i] = ta.value; else delete m.n[i];
+        persist();
+      });
+    });
+    $all("#cl-steps button[data-ics]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-ics"), e = stepEvent(r, i);
+        if (!e) return;
+        downloadText("clearentry-step-" + (i + 1) + ".ics", buildICS([e], remindDays()), "text/calendar;charset=utf-8");
+        say("Calendar file created for step " + (i + 1) + ". If nothing downloads, use the Google Calendar or Outlook.com link.");
+      });
+    });
+    $all("#cl-docs input").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var i = +cb.getAttribute("data-i"), list = checks[key + "-docs"] || [];
+        if (cb.checked) { if (list.indexOf(i) < 0) list.push(i); } else { list = list.filter(function (x) { return x !== i; }); }
+        checks[key + "-docs"] = list; persist(); updateDocs(r.docs.length, list.length);
+      });
+    });
+    markSteps(r);
   }
-  function markSteps() {
-    var items = $all("#r-steps li"), n = 0, nextSet = false;
-    items.forEach(function (li) {
-      var on = $("input", li).checked;
+
+  function updateDocs(total, n) {
+    $("#cl-docs-progress").style.width = (total ? Math.round(n / total * 100) : 0) + "%";
+    $("#cl-docs-label").textContent = n + " of " + total + " ready";
+  }
+
+  /* Marks done steps, the next step, late steps, progress and the summary lines. */
+  function markSteps(r) {
+    var items = $all("#cl-steps > li"), n = 0, nextSet = false, t = today0();
+    var next = null, overdue = null;
+    items.forEach(function (li, i) {
+      var on = $("input[data-s]", li).checked;
       if (on) n++;
       li.classList.toggle("done", on);
-      var flag = $(".flag", li), isNext = !on && !nextSet;
+      var isNext = !on && !nextSet;
       if (isNext) nextSet = true;
       li.classList.toggle("next", isNext);
-      flag.hidden = !isNext;
+      $(".flag", li).hidden = !isNext;
+      $(".late", li).hidden = !(li.getAttribute("data-late") && !on);
+      var w = stepWindow(r, i);
+      if (!on && w && w.to) {
+        if (w.to >= t) { if (!next || w.to < next.w.to) next = { w: w, i: i }; }
+        else if (!overdue || w.to < overdue.w.to) overdue = { w: w, i: i };
+      }
     });
     $("#s-progress").style.width = (items.length ? Math.round(n / items.length * 100) : 0) + "%";
     $("#s-progress-label").textContent = n === items.length && items.length ? "All " + n + " steps done" : n + " of " + items.length + " steps done";
+    var lines = [], start = parseISO(starts[r.purpose] || "");
+    if (start) lines.push((r.purpose === "study" ? "Your course starts " : "You travel ") + dmy(start) + ", " + inDays(daysBetween(t, start)) + ".");
+    if (overdue) lines.push("Overdue: " + r.steps[overdue.i].title + " (was due " + dmy(overdue.w.to) + ").");
+    if (next) lines.push("Next deadline: " + r.steps[next.i].title + ", by " + dmy(next.w.to) + " (" + inDays(daysBetween(t, next.w.to)) + ").");
+    if (!start && !Object.keys(metaFor(r).d).length) lines.push("Add a start date to get dates, deadlines and calendar links.");
+    $("#cl-summary").innerHTML = lines.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
+    $("#cl-summary").hidden = !lines.length;
   }
 
-  function updateProgress(total, n) {
-    $("#r-progress").style.width = (total ? Math.round(n / total * 100) : 0) + "%";
-    $("#r-progress-label").textContent = n + " of " + total + " ready";
-  }
-
-  function copyChecklist(r) {
-    var o = r.o;
-    var lines = ["ClearEntry checklist: " + o.name + " passport → " + r.name + " (" + (r.purpose === "study" ? "study > 90 days" : "short stay") + ")", "Rules checked " + fmtDate(D.VERIFIED), "", "Steps" + (starts[r.purpose] ? " (start date " + dmy(parseISO(starts[r.purpose])) + ")" : "") + ":"];
-    var doneSteps = checks[stepKey(r)] || [], startStr = starts[r.purpose] || "";
+  function checklistText(r) {
+    var key = stepKey(r), doneSteps = checks[key] || [], doneDocs = checks[key + "-docs"] || [], m = metaFor(r);
+    var startStr = starts[r.purpose] || "";
+    var lines = ["ClearEntry checklist: " + r.o.name + " passport to " + r.name + " (" + (r.purpose === "study" ? "study, over 90 days" : "short stay") + ")", "Rules checked " + fmtDate(D.VERIFIED), "",
+      "Steps" + (startStr ? " (start date " + dmy(parseISO(startStr)) + ")" : "") + ":"];
     r.steps.forEach(function (s, i) {
-      var due = dueInfo(s.when, startStr);
-      lines.push("[" + (doneSteps.indexOf(i) > -1 ? "x" : " ") + "] " + (i + 1) + ". " + s.title + " (" + s.when + (due ? ", " + due.text : "") + ")");
+      var w = stepWindow(r, i);
+      lines.push("[" + (doneSteps.indexOf(i) > -1 ? "x" : " ") + "] " + (i + 1) + ". " + s.title + " (" + s.when + (w ? ", " + windowText(w) : "") + ")");
+      if (m.n[i]) lines.push("    Note: " + m.n[i]);
     });
     lines.push("", "Documents:");
-    r.docs.forEach(function (d) { lines.push("[ ] " + d); });
+    r.docs.forEach(function (d, i) { lines.push("[" + (doneDocs.indexOf(i) > -1 ? "x" : " ") + "] " + d); });
     lines.push("", "Where to apply:");
     embassyLinks(r).items.forEach(function (l) { lines.push("- " + l.label + ": " + l.url); });
     lines.push("", "Sources:");
     refs.forEach(function (k, i) { var s = D.SOURCES[k]; lines.push("[" + (i + 1) + "] " + s.pub + " (" + s.date + "). " + s.title + ". " + s.url); });
-    var text = lines.join("\n");
-    var btn = $("#copy-docs");
-    function done(ok) { btn.textContent = ok ? "Copied" : "Select the text below"; setTimeout(function () { btn.textContent = "Copy checklist"; }, 2000); }
-    function fallback() {
-      var ta = $("#copy-fallback");
-      ta.hidden = false; ta.value = text; ta.focus(); ta.select(); done(false);
-    }
-    try {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
-    } catch (e) { fallback(); }
+    return lines.join("\n");
+  }
+  function allEvents(r) {
+    var done = checks[stepKey(r)] || [], out = [];
+    r.steps.forEach(function (s, i) { if (done.indexOf(i) < 0) { var e = stepEvent(r, i); if (e) out.push(e); } });
+    return out;
+  }
+  function bindChecklistTools() {
+    $("#start-date").addEventListener("change", function () {
+      starts[state.purpose] = this.value && parseISO(this.value) ? this.value : "";
+      persist();
+      if (currentResult) renderChecklist(currentResult);
+    });
+    $("#cl-remind").addEventListener("change", function () { prefs.remind = +this.value; persist(); });
+    $all('input[name="clfilter"]').forEach(function (f) {
+      f.addEventListener("change", function () { $("#cl-steps").setAttribute("data-filter", f.value); });
+    });
+    $("#cl-ics-all").addEventListener("click", function () {
+      var ev = allEvents(currentResult);
+      if (!ev.length) { say("No dated steps yet. Add a start date or your own dates."); return; }
+      downloadText("clearentry-" + routeKey(currentResult).toLowerCase() + ".ics", buildICS(ev, remindDays()), "text/calendar;charset=utf-8");
+      say("Calendar file created with " + ev.length + (ev.length === 1 ? " step" : " steps") + ". If nothing downloads, use Copy calendar text and save it as a .ics file.");
+    });
+    $("#cl-ics-copy").addEventListener("click", function () {
+      var ev = allEvents(currentResult);
+      if (!ev.length) { say("No dated steps yet. Add a start date or your own dates."); return; }
+      copyText(buildICS(ev, remindDays()), "Calendar text copied. Paste it into a file ending in .ics.");
+    });
+    $("#cl-copy").addEventListener("click", function () { copyText(checklistText(currentResult), "Checklist copied."); });
+    var clearTimer = null;
+    $("#cl-clear").addEventListener("click", function () {
+      var b = this;
+      if (!b.getAttribute("data-armed")) {
+        b.setAttribute("data-armed", "1"); b.textContent = "Click again to clear";
+        clearTimer = setTimeout(function () { b.removeAttribute("data-armed"); b.textContent = "Clear ticks"; }, 3000);
+        return;
+      }
+      clearTimeout(clearTimer); b.removeAttribute("data-armed"); b.textContent = "Clear ticks";
+      var k = stepKey(currentResult);
+      delete checks[k]; delete checks[k + "-docs"]; persist(); renderChecklist(currentResult); say("Ticks cleared.");
+    });
   }
 
   /* ---------- compare ---------- */
@@ -749,7 +912,7 @@
   }
 
   /* ---------- routing between views ---------- */
-  var VIEWS = ["tool", "compare", "destinations", "passports", "guides", "embassies", "changes", "sources"];
+  var VIEWS = ["tool", "checklist", "compare", "destinations", "passports", "guides", "embassies", "changes", "sources"];
   function route() {
     var id = (location.hash || "#tool").slice(1);
     var el = id ? document.getElementById(id) : null;
@@ -814,12 +977,7 @@
 
   /* ---------- boot ---------- */
   buildSelectors();
-  $("#start-date").addEventListener("change", function () {
-    var v = this.value && parseISO(this.value) ? this.value : "";
-    starts[state.purpose] = v;
-    persist();
-    if (currentResult) renderSteps(currentResult);
-  });
+  bindChecklistTools();
   renderChanges();
   renderRefs();
   renderDestinations();

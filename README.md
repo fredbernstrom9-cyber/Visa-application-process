@@ -6,7 +6,8 @@ The site is a set of pages, switched by the address hash:
 
 | Page | What it contains |
 |---|---|
-| **Checker** (`#tool`) | Pick a passport, destination and purpose. The result has a step-by-step checklist (tick each step; an optional start date adds a date to every step with a set timing; the first open step is marked "Do this next"), documents, money, key rules, and a **Sources** section with the embassy pages, your own government and every cited source |
+| **Checker** (`#tool`) | Pick a passport, destination and purpose. The result has the answer, a preview of the steps, money, key rules, and a **Sources** section with the embassy pages, your own government and every cited source |
+| **Checklist** (`#checklist`) | The step-by-step checklist for the chosen route, with its own passport, destination and purpose controls. Tick steps and documents; add a start date to get a date window for each step with a set timing; set your own date and a note per step; add a step or all steps to a calendar (Google Calendar, Outlook.com or an .ics file with reminders); filter to do / done; see days to the start and the next deadline; copy the checklist as text |
 | **Compare** (`#compare`) | Study options in all eight full-guide countries for the chosen passport, with a funds chart |
 | **Destinations** (`#destinations`) | All 27 EU countries; select one to open its checklist |
 | **Passports** (`#passports`) | All 43 passports by region; select one to open the checker |
