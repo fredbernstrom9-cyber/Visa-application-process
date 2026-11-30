@@ -21,6 +21,55 @@
     if (p.length === 2) return MONTHS[+p[1] - 1] + " " + p[0];
     return (+p[2]) + " " + MONTHS[+p[1] - 1] + " " + p[0];
   }
+
+  /* ---------- step dates: counted back from (or forward from) the user's start date ---------- */
+  function parseISO(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || "");
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(d.getTime()) || d.getMonth() !== +m[2] - 1 ? null : d;
+  }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function addMonths(d, n) {
+    var x = new Date(d.getTime()), day = x.getDate();
+    x.setMonth(x.getMonth() + n);
+    if (x.getDate() !== day) x.setDate(0);
+    return x;
+  }
+  function dmy(d) { return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+  function dmyRange(a, b) {
+    if (a.getFullYear() === b.getFullYear()) return a.getDate() + " " + MONTHS[a.getMonth()] + " to " + dmy(b);
+    return dmy(a) + " to " + dmy(b);
+  }
+  /* Turns a timing phrase such as "3–4 months before" into a date window; null when it has no fixed offset. */
+  function dueWindow(when, start) {
+    var m = /^(Up to |At least )?(\d+)(?:[–-](\d+))? months? before(?:, at the latest)?$/i.exec(when);
+    if (m) {
+      var a = +m[2], b = m[3] ? +m[3] : null;
+      if (/^up to/i.test(m[1] || "")) return { from: addMonths(start, -a), to: start };
+      if (b) return { from: addMonths(start, -b), to: addMonths(start, -a) };
+      return { to: addMonths(start, -a) };
+    }
+    m = /^(\d+) months to (\d+) days before$/i.exec(when);
+    if (m) return { from: addMonths(start, -(+m[1])), to: addDays(start, -(+m[2])) };
+    m = /^Within (\d+) (working days?|days?|months?) of arrival$/i.exec(when);
+    if (m) {
+      var n = +m[1], u = m[2].toLowerCase();
+      return { from: start, to: /^month/.test(u) ? addMonths(start, n) : addDays(start, /^working/.test(u) ? Math.ceil(n * 7 / 5) : n) };
+    }
+    if (/^(After arrival|First weeks)$/i.test(when)) return { from: start };
+    return null;
+  }
+  function dueInfo(when, startStr) {
+    var start = parseISO(startStr);
+    if (!start) return null;
+    var w = dueWindow(when, start);
+    if (!w) return null;
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var text = w.from && w.to ? dmyRange(w.from, w.to) : w.to ? "by " + dmy(w.to) : "from " + dmy(w.from);
+    var late = !!(w.to && w.to < today);
+    return { text: text, late: late };
+  }
   function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } }
   function save(obj) { try { localStorage.setItem(STORE_KEY, JSON.stringify(obj)); } catch (e) { /* storage unavailable */ } }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
@@ -60,7 +109,9 @@
     purpose: saved.purpose === "short" ? "short" : "study"
   };
   var checks = saved.checks || {};
-  function persist() { save({ origin: state.origin, dest: state.dest, purpose: state.purpose, checks: checks }); }
+  var starts = saved.starts || {};
+  var currentResult = null;
+  function persist() { save({ origin: state.origin, dest: state.dest, purpose: state.purpose, checks: checks, starts: starts }); }
 
   /* ---------- selectors ---------- */
   function buildSelectors() {
@@ -402,11 +453,10 @@
     $("#r-watch").hidden = !r.watch.length;
     $("#r-watch-list").innerHTML = r.watch.map(function (x) { return "<li>" + esc(x.text) + cite(x.src) + "</li>"; }).join("");
 
-    $("#r-steps").innerHTML = r.steps.map(function (s) {
-      return '<li><span class="when">' + esc(s.when) + "</span><h4>" + esc(s.title) + "</h4><p>" + esc(s.body) + cite(s.src) + "</p></li>";
-    }).join("");
+    currentResult = r;
+    renderSteps(r);
 
-    // checklist
+    // documents
     $("#r-docs-cite").innerHTML = cite(r.docsSrc);
     var key = o.code + "-" + r.code + "-" + r.purpose;
     var done = checks[key] || [];
@@ -481,6 +531,54 @@
     $("#r-refs-count").textContent = refs.length + " cited · " + official + " official";
   }
 
+  function stepKey(r) { return r.o.code + "-" + r.code + "-" + r.purpose + "-steps"; }
+
+  /* The step-by-step checklist: tickable steps, optional dates from the start date, and a "do this next" marker. */
+  function renderSteps(r) {
+    var key = stepKey(r), done = checks[key] || [];
+    var startStr = starts[r.purpose] || "";
+    var study = r.purpose === "study";
+    $("#start-label").textContent = study ? "Course start date" : "Date you travel";
+    var input = $("#start-date");
+    input.value = startStr;
+    var start = parseISO(startStr);
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    $("#start-help").textContent = !start
+      ? (study ? "Optional. Add it and steps with a set timing show a date, counted back from your course start." : "Optional. Add it and steps with a set timing, such as applying for a visa, show a date.")
+      : start < today ? "This date has passed. Pick a new one to see dates that are still ahead of you."
+      : "Dates are estimates counted from this date. Steps after arrival assume you arrive on it.";
+    $("#r-steps").innerHTML = r.steps.map(function (s, i) {
+      var due = dueInfo(s.when, startStr);
+      var timing = esc(s.when) + (due ? " · " + esc(due.text) : "");
+      return '<li data-late="' + (due && due.late ? "1" : "") + '"><span class="when"><span class="flag" hidden>Do this next</span>' + timing +
+        (due && due.late ? ' <span class="late">The date has passed. Do this as soon as you can.</span>' : "") + "</span>" +
+        '<h4><label for="step-' + i + '"><input type="checkbox" id="step-' + i + '" data-s="' + i + '"' + (done.indexOf(i) > -1 ? " checked" : "") + "><span>" + esc(s.title) + "</span></label></h4>" +
+        "<p>" + esc(s.body) + cite(s.src) + "</p></li>";
+    }).join("");
+    $all("#r-steps input").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var i = +cb.getAttribute("data-s"), list = checks[key] || [];
+        if (cb.checked) { if (list.indexOf(i) < 0) list.push(i); } else { list = list.filter(function (x) { return x !== i; }); }
+        checks[key] = list; persist(); markSteps();
+      });
+    });
+    markSteps();
+  }
+  function markSteps() {
+    var items = $all("#r-steps li"), n = 0, nextSet = false;
+    items.forEach(function (li) {
+      var on = $("input", li).checked;
+      if (on) n++;
+      li.classList.toggle("done", on);
+      var flag = $(".flag", li), isNext = !on && !nextSet;
+      if (isNext) nextSet = true;
+      li.classList.toggle("next", isNext);
+      flag.hidden = !isNext;
+    });
+    $("#s-progress").style.width = (items.length ? Math.round(n / items.length * 100) : 0) + "%";
+    $("#s-progress-label").textContent = n === items.length && items.length ? "All " + n + " steps done" : n + " of " + items.length + " steps done";
+  }
+
   function updateProgress(total, n) {
     $("#r-progress").style.width = (total ? Math.round(n / total * 100) : 0) + "%";
     $("#r-progress-label").textContent = n + " of " + total + " ready";
@@ -488,8 +586,12 @@
 
   function copyChecklist(r) {
     var o = r.o;
-    var lines = ["ClearEntry checklist: " + o.name + " passport → " + r.name + " (" + (r.purpose === "study" ? "study > 90 days" : "short stay") + ")", "Rules checked " + fmtDate(D.VERIFIED), "", "Steps:"];
-    r.steps.forEach(function (s, i) { lines.push((i + 1) + ". " + s.title + " (" + s.when + ")"); });
+    var lines = ["ClearEntry checklist: " + o.name + " passport → " + r.name + " (" + (r.purpose === "study" ? "study > 90 days" : "short stay") + ")", "Rules checked " + fmtDate(D.VERIFIED), "", "Steps" + (starts[r.purpose] ? " (start date " + dmy(parseISO(starts[r.purpose])) + ")" : "") + ":"];
+    var doneSteps = checks[stepKey(r)] || [], startStr = starts[r.purpose] || "";
+    r.steps.forEach(function (s, i) {
+      var due = dueInfo(s.when, startStr);
+      lines.push("[" + (doneSteps.indexOf(i) > -1 ? "x" : " ") + "] " + (i + 1) + ". " + s.title + " (" + s.when + (due ? ", " + due.text : "") + ")");
+    });
     lines.push("", "Documents:");
     r.docs.forEach(function (d) { lines.push("[ ] " + d); });
     lines.push("", "Where to apply:");
@@ -667,6 +769,12 @@
 
   /* ---------- boot ---------- */
   buildSelectors();
+  $("#start-date").addEventListener("change", function () {
+    var v = this.value && parseISO(this.value) ? this.value : "";
+    starts[state.purpose] = v;
+    persist();
+    if (currentResult) renderSteps(currentResult);
+  });
   renderChanges();
   renderRefs();
   renderAll();

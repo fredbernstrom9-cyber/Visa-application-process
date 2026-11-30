@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClearEntry</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Choose your passport and your EU destination to see the visa steps, documents, fees and deadlines. Each fact links to its official source.">
+<meta name="description" content="Choose your passport and where you are going to get a step-by-step checklist of the visa steps, documents, fees and deadlines. Each fact links to its official source.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -34,7 +34,7 @@
   <div class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <h1 id="hero-title">Visa and entry rules for studying in or visiting the EU</h1>
-      <p class="lede">Choose your passport and the country you are going to. You get the steps, documents, fees and deadlines for that route. Every fact links to the official source it came from.</p>
+      <p class="lede">Choose your passport and the country you are going to. You get a step-by-step checklist for that route, with the documents, fees and deadlines. Tick off each step as you go. Every fact links to the official source it came from.</p>
       <p class="small muted">Rules last checked <span data-verified>30 Nov 2026</span>. <span data-count-origins>43</span> passports, 27 EU countries and <span data-count-emb>150</span> embassy pages.</p>
 
       <form class="picker" id="picker" aria-label="Choose your trip" onsubmit="return false">
@@ -76,14 +76,26 @@
             <ul id="r-watch-list"></ul>
           </div>
 
-          <section class="panel" aria-labelledby="steps-h">
-            <div class="panel-head"><h3 id="steps-h">Your steps, in order</h3></div>
-            <div class="panel-body"><ol class="steps" id="r-steps"></ol></div>
+          <section class="panel" id="checklist" aria-labelledby="steps-h">
+            <div class="panel-head">
+              <h3 id="steps-h">Your checklist, step by step</h3>
+              <span class="small muted" id="s-progress-label"></span>
+            </div>
+            <div class="panel-body">
+              <div class="startdate">
+                <label for="start-date" id="start-label">Course start date</label>
+                <input type="date" id="start-date">
+                <p class="small muted" id="start-help"></p>
+              </div>
+              <div class="progress" aria-hidden="true"><span id="s-progress"></span></div>
+              <ol class="steps" id="r-steps"></ol>
+              <p class="small muted">Ticks and your date are saved only in this browser. Nothing is sent to a server.</p>
+            </div>
           </section>
 
           <section class="panel" aria-labelledby="docs-h">
             <div class="panel-head">
-              <h3 id="docs-h">Document checklist<span id="r-docs-cite"></span></h3>
+              <h3 id="docs-h">Documents to collect<span id="r-docs-cite"></span></h3>
               <span class="small muted" id="r-progress-label"></span>
             </div>
             <div class="panel-body">
@@ -276,8 +288,12 @@ Pasted before the request as context: our draft PESTEL table ("PESTEL on your fi
           <pre class="prompt">remove the whole business case side as it´s not going to be useful here, but instead add more sources, scrape embassy websites both the local country and the country your travelling to and make sure all info is correct, also have cited sources for each specific country when you select it on the bottom of the page, way more sources and add 25 more countries and make the and verify all information everywhere and also remove the estimation for tution fee</pre>
         </details>
         <details>
-          <summary><strong>Prompt 3</strong> (this version, verbatim)</summary>
+          <summary><strong>Prompt 3</strong> (white redesign and data update, verbatim)</summary>
           <pre class="prompt">Can you please update the website so information is to date and make it white and less AI isch</pre>
+        </details>
+        <details>
+          <summary><strong>Prompt 4</strong> (this version, verbatim)</summary>
+          <pre class="prompt">Add a step by step checklist to the service, like a model where if you type in natioality and where you study youll get a step by step checklist for what to do</pre>
         </details>
       </section>
 

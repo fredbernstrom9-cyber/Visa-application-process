@@ -1,12 +1,12 @@
 # ClearEntry: EU study & travel entry checker
 
-Business Organisation group project. Pick a **passport**, an **EU destination** and a **purpose** (study > 90 days or short stay ≤ 90 days) to get the exact steps, documents, official fees, work rights and deadlines. Every fact carries a numbered citation, and each result ends with its own source list plus the embassy pages for that passport and destination.
+Business Organisation group project. Pick a **passport**, an **EU destination** and a **purpose** (study > 90 days or short stay ≤ 90 days) to get a step-by-step checklist with the documents, official fees, work rights and deadlines. Every fact carries a numbered citation, and each result ends with its own source list plus the embassy pages for that passport and destination.
 
 The site has two views:
 
 | View | What it contains |
 |---|---|
-| **Checker** (`#tool`) | The personal checklist with numbered citations, a **Sources** section at the bottom of every result (destination embassy or consulate, your own government, all cited sources), the destination comparison for your passport, and a dated log of 19 rule changes (May 2025 – Aug 2026) |
+| **Checker** (`#tool`) | The step-by-step checklist (tick each step; an optional start date adds a date to every step with a set timing, and the first open step is marked "Do this next"), with numbered citations, a **Sources** section at the bottom of every result (destination embassy or consulate, your own government, all cited sources), the destination comparison for your passport, and a dated log of 19 rule changes (May 2025 – Aug 2026) |
 | **Sources & AI use** (`#sources`) | Method, what verification corrected, the full APA 7 reference list, the embassy directory by passport country, AI use statement with both prompts, disclaimer |
 
 ## Coverage

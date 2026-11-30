@@ -118,13 +118,26 @@ p { margin: 0; }
 .panel-body { padding: 12px 0 0; display: grid; gap: 12px; }
 
 /* steps */
+.startdate { display: grid; gap: 6px; max-width: 360px; }
+.startdate label { font-weight: 700; }
+.startdate input {
+  font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 0; padding: 8px 10px; max-width: 14rem;
+}
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px 8px; padding: 14px 0; border-top: 1px solid var(--line); }
 .steps li:first-child { border-top: 0; padding-top: 2px; }
 .steps li::before { content: counter(step) "."; grid-row: span 3; font-weight: 700; font-size: 1.1rem; }
 .steps .when { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+.steps .flag { color: var(--accent); margin-right: 8px; }
+.steps .flag::after { content: "."; }
+.steps .late { color: var(--stamp); font-weight: 700; }
 .steps h4 { font-size: 1.05rem; }
+.steps h4 label { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; cursor: pointer; }
+.steps h4 input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
 .steps p { color: var(--ink-2); max-width: 70ch; }
+.steps li.done h4 span, .steps li.done p { color: var(--muted); }
+.steps li.done h4 span { text-decoration: line-through; }
+.steps li.next h4 span { color: var(--accent); }
 
 /* checklist */
 .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
