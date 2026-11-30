@@ -114,6 +114,14 @@
   function persist() { save({ origin: state.origin, dest: state.dest, purpose: state.purpose, checks: checks, starts: starts }); }
 
   /* ---------- selectors ---------- */
+  function syncControls() {
+    $("#origin").value = state.origin;
+    $("#origin2").value = state.origin;
+    $("#dest").value = state.dest;
+    $("#p-" + state.purpose).checked = true;
+  }
+  function go(id) { if (location.hash === "#" + id) route(); else location.hash = id; }
+
   function buildSelectors() {
     var os = $("#origin");
     var groups = {};
@@ -129,10 +137,11 @@
     var full = FULL_ORDER.map(function (c) { return '<option value="' + c + '">' + esc(D.DEST[c].name) + "</option>"; }).join("");
     var basic = D.BASIC.map(function (b) { return '<option value="' + b.code + '">' + esc(b.name) + "</option>"; }).join("");
     ds.innerHTML = '<optgroup label="Full guides">' + full + '</optgroup><optgroup label="Basic guides (other EU countries)">' + basic + "</optgroup>";
-    os.value = state.origin; ds.value = state.dest;
-    $("#p-" + state.purpose).checked = true;
+    $("#origin2").innerHTML = os.innerHTML;
+    syncControls();
 
     os.addEventListener("change", function () { state.origin = os.value; persist(); renderAll(); });
+    $("#origin2").addEventListener("change", function () { state.origin = this.value; persist(); renderAll(); });
     ds.addEventListener("change", function () { state.dest = ds.value; persist(); renderAll(); });
     $all('input[name="purpose"]').forEach(function (r) {
       r.addEventListener("change", function () { if (r.checked) { state.purpose = r.value; persist(); renderAll(); } });
@@ -439,9 +448,7 @@
     resetRefs();
     var r = resolve();
     var o = r.o;
-    var purposeLabel = r.purpose === "study" ? "Study for more than 90 days" : "Short stay, 90 days or less";
-    $("#band-route").textContent = purposeLabel;
-    $("#band-checked").textContent = "Rules checked " + fmtDate(D.VERIFIED);
+    $("#band-route").textContent = r.purpose === "study" ? "Study, over 90 days" : "Short stay, up to 90 days";
     $("#r-title").textContent = o.name + " passport to " + r.name;
     $("#r-headline").innerHTML = esc(r.headline.text) + cite(r.headline.src);
     $("#r-chips").innerHTML = r.chips.map(function (c) { return '<span class="chip ' + c[0] + '">' + esc(c[1]) + "</span>"; }).join("");
@@ -641,8 +648,7 @@
     $all("#cmp-body button[data-dest]").forEach(function (b) {
       b.addEventListener("click", function () {
         state.dest = b.getAttribute("data-dest"); state.purpose = "study";
-        $("#dest").value = state.dest; $("#p-study").checked = true; persist(); renderAll();
-        document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+        persist(); renderAll(); go("result");
       });
     });
 
@@ -726,7 +732,7 @@
     var embCount = 0;
     Object.keys(EMB).forEach(function (k) { embCount += Object.keys(EMB[k]).length; });
     var govCount = D.ORIGINS.filter(function (o) { return o.gov; }).length;
-    $("#ref-counts").textContent = items.length + " cited sources (" + off + " official, " + (items.length - off) + " secondary), plus " + embCount + " embassy and consulate pages and " + govCount + " foreign-ministry directories listed below.";
+    $("#ref-counts").textContent = items.length + " sources, " + off + " of them official.";
     $all("[data-count-emb]").forEach(function (el) { el.textContent = embCount; });
     $all("[data-count-src]").forEach(function (el) { el.textContent = items.length; });
     $all("[data-count-origins]").forEach(function (el) { el.textContent = D.ORIGINS.length; });
@@ -743,7 +749,7 @@
   }
 
   /* ---------- routing between views ---------- */
-  var VIEWS = ["tool", "sources"];
+  var VIEWS = ["tool", "compare", "destinations", "passports", "guides", "embassies", "changes", "sources"];
   function route() {
     var id = (location.hash || "#tool").slice(1);
     var el = id ? document.getElementById(id) : null;
@@ -757,15 +763,54 @@
       if (a.getAttribute("href").slice(1) === current) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
-    if (view === "tool") renderCompare();
+    if (view === "compare") renderCompare();
     if (el && el !== viewEl) el.scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
   }
 
   function renderAll() {
+    syncControls();
     renderResult();
-    if (!$("#tool").hidden) renderCompare();
+    if (!$("#compare").hidden) renderCompare();
   }
+
+  /* ---------- destination and passport pages ---------- */
+  function renderDestinations() {
+    $("#dest-full").innerHTML = FULL_ORDER.map(function (c) {
+      var d = D.DEST[c];
+      return '<li><a href="#result" data-dest="' + c + '"><b>' + esc(d.name) + "</b><span>Funds: " + esc(d.funds.short) + " · Work: " + esc(d.work.short) + "</span></a></li>";
+    }).join("");
+    $("#dest-basic").innerHTML = D.BASIC.map(function (b) {
+      return '<li><a href="#result" data-dest="' + b.code + '"><b>' + esc(b.name) + "</b></a></li>";
+    }).join("");
+  }
+  function renderPassports() {
+    var groups = {};
+    D.ORIGINS.forEach(function (o) { (groups[o.group] = groups[o.group] || []).push(o); });
+    $("#pass-groups").innerHTML = Object.keys(groups).map(function (g) {
+      var list = groups[g].slice();
+      if (g !== "Most requested") list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      return '<h2 class="sub">' + esc(g) + '</h2><ul class="pick-list">' + list.map(function (o) {
+        return '<li><a href="#result" data-origin="' + o.code + '"><b>' + esc(o.name) + "</b></a></li>";
+      }).join("") + "</ul>";
+    }).join("");
+  }
+  function fillSourceLinks() {
+    $all("a[data-src]").forEach(function (a) {
+      var s = D.SOURCES[a.getAttribute("data-src")];
+      if (!s) return;
+      a.href = s.url; a.title = s.pub + ": " + s.title;
+      a.textContent = "Source: " + (s.title.length > 52 ? s.title.slice(0, 50).trim() + "…" : s.title);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[data-dest], a[data-origin]") : null;
+    if (!a) return;
+    if (a.hasAttribute("data-dest")) state.dest = a.getAttribute("data-dest");
+    if (a.hasAttribute("data-origin")) state.origin = a.getAttribute("data-origin");
+    persist(); renderAll();
+    if (location.hash === "#result") route();
+  });
 
   /* ---------- boot ---------- */
   buildSelectors();
@@ -777,12 +822,15 @@
   });
   renderChanges();
   renderRefs();
+  renderDestinations();
+  renderPassports();
+  fillSourceLinks();
   renderAll();
   route();
   window.addEventListener("hashchange", route);
   var rt;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { if (!$("#tool").hidden) renderCompare(); }, 150);
+    rt = setTimeout(function () { if (!$("#compare").hidden) renderCompare(); }, 150);
   });
 })();

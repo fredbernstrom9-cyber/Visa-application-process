@@ -39,11 +39,19 @@ remove the whole business case side as it´s not going to be useful here, but in
 Can you please update the website so information is to date and make it white and less AI isch
 ```
 
-**Prompt 4 (current version)**
+**Prompt 4 (step-by-step checklist)**
 
 ```
 Add a step by step checklist to the service, like a model where if you type in natioality and where you study youll get a step by step checklist for what to do
 ```
+
+**Prompt 5 (current version)**
+
+```
+Remove the whole AI prompt section its not needed for the webiste because it will be stated else where so remove everything with ai disclaimer and also make the website less wordy, and instead add more different like pages you can click onto instead
+```
+
+Note: the website no longer contains this statement or the prompts. They are kept here for the report.
 
 ## Limits of the AI output
 

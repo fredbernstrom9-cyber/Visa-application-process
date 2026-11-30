@@ -2,12 +2,18 @@
 
 Business Organisation group project. Pick a **passport**, an **EU destination** and a **purpose** (study > 90 days or short stay ≤ 90 days) to get a step-by-step checklist with the documents, official fees, work rights and deadlines. Every fact carries a numbered citation, and each result ends with its own source list plus the embassy pages for that passport and destination.
 
-The site has two views:
+The site is a set of pages, switched by the address hash:
 
-| View | What it contains |
+| Page | What it contains |
 |---|---|
-| **Checker** (`#tool`) | The step-by-step checklist (tick each step; an optional start date adds a date to every step with a set timing, and the first open step is marked "Do this next"), with numbered citations, a **Sources** section at the bottom of every result (destination embassy or consulate, your own government, all cited sources), the destination comparison for your passport, and a dated log of 19 rule changes (May 2025 – Aug 2026) |
-| **Sources & AI use** (`#sources`) | Method, what verification corrected, the full APA 7 reference list, the embassy directory by passport country, AI use statement with both prompts, disclaimer |
+| **Checker** (`#tool`) | Pick a passport, destination and purpose. The result has a step-by-step checklist (tick each step; an optional start date adds a date to every step with a set timing; the first open step is marked "Do this next"), documents, money, key rules, and a **Sources** section with the embassy pages, your own government and every cited source |
+| **Compare** (`#compare`) | Study options in all eight full-guide countries for the chosen passport, with a funds chart |
+| **Destinations** (`#destinations`) | All 27 EU countries; select one to open its checklist |
+| **Passports** (`#passports`) | All 43 passports by region; select one to open the checker |
+| **Guides** (`#guides`) | Short explainers: 90/180 rule, type C and D visas, EES, ETIAS, proof of funds, scams |
+| **Embassies** (`#embassies`) | Embassy and consulate pages by passport country, plus each destination's worldwide portal |
+| **What changed** (`#changes`) | Dated log of 19 rule changes (May 2025 to Aug 2026) |
+| **Sources** (`#sources`) | How the rules were checked, corrections, the full APA 7 reference list, disclaimer |
 
 ## Coverage
 
@@ -57,18 +63,18 @@ Embassy pages are in [`assets/embassies.js`](assets/embassies.js), keyed by pass
 ## Files
 
 ```
-index.html                 checker and sources views
+index.html                 all pages
 assets/style.css           plain white stylesheet: colours, layout, components
 assets/data.js             the rulebook: passports, destinations, change log, sources
 assets/embassies.js        embassy and consulate pages per passport and destination
 assets/app.js              checker logic, citations, comparison chart, routing
 docs/PESTEL.md             completed and revised PESTEL for the report (not shown on the site)
-docs/AI_USE_STATEMENT.md   AI disclosure required by the course (complete the group section)
+docs/AI_USE_STATEMENT.md   AI disclosure for the report (not shown on the website)
 ```
 
 ## Before you submit
 
-- Complete the group section of `docs/AI_USE_STATEMENT.md` (and the matching box on the Sources page).
+- Complete the group section of `docs/AI_USE_STATEMENT.md` and put it in the report. The website itself has no AI statement.
 - Open every item labelled **Verify** on its official site.
 - The government websites could not be opened directly from the AI's research environment, so facts were checked through searches restricted to official domains. Spot-check the embassy links for your own group's passports.
 - The Economic row of `docs/PESTEL.md` still has two unsourced figures from the first draft (0.9% growth, 3% inflation). Add a source or remove them.
